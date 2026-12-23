@@ -1,0 +1,96 @@
+-- Immutable Flyway migration. UTC DATETIME(3); no cascade deletion.
+SET time_zone = '+00:00';
+
+ALTER TABLE tenant_members ADD CONSTRAINT fk_tenant_members_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE roles ADD CONSTRAINT fk_roles_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE role_permissions ADD CONSTRAINT fk_role_permissions_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE member_roles ADD CONSTRAINT fk_member_roles_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE knowledge_bases ADD CONSTRAINT fk_knowledge_bases_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE kb_members ADD CONSTRAINT fk_kb_members_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE file_objects ADD CONSTRAINT fk_file_objects_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE documents ADD CONSTRAINT fk_documents_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE document_versions ADD CONSTRAINT fk_document_versions_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE ingest_jobs ADD CONSTRAINT fk_ingest_jobs_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE document_manifests ADD CONSTRAINT fk_document_manifests_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE document_chunks ADD CONSTRAINT fk_document_chunks_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE chat_sessions ADD CONSTRAINT fk_chat_sessions_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE chat_turns ADD CONSTRAINT fk_chat_turns_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE chat_messages ADD CONSTRAINT fk_chat_messages_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE message_citations ADD CONSTRAINT fk_message_citations_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE message_feedback ADD CONSTRAINT fk_message_feedback_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE outbox_events ADD CONSTRAINT fk_outbox_events_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE inbox_events ADD CONSTRAINT fk_inbox_events_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE audit_events ADD CONSTRAINT fk_audit_events_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE model_profiles ADD CONSTRAINT fk_model_profiles_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE model_usage ADD CONSTRAINT fk_model_usage_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE quota_policies ADD CONSTRAINT fk_quota_policies_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE api_idempotency_records ADD CONSTRAINT fk_api_idempotency_records_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE model_call_reservations ADD CONSTRAINT fk_model_call_reservations_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE concurrency_leases ADD CONSTRAINT fk_concurrency_leases_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE deletion_requests ADD CONSTRAINT fk_deletion_requests_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE deletion_steps ADD CONSTRAINT fk_deletion_steps_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE embedding_migrations ADD CONSTRAINT fk_embedding_migrations_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE index_builds ADD CONSTRAINT fk_index_builds_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE turn_sources ADD CONSTRAINT fk_turn_sources_1 FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE tenant_members ADD CONSTRAINT fk_tenant_members_2 FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE role_permissions ADD CONSTRAINT fk_role_permissions_2 FOREIGN KEY (tenant_id,role_id) REFERENCES roles (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE role_permissions ADD CONSTRAINT fk_role_permissions_3 FOREIGN KEY (permission_id) REFERENCES permissions (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE member_roles ADD CONSTRAINT fk_member_roles_2 FOREIGN KEY (tenant_id,member_id) REFERENCES tenant_members (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE member_roles ADD CONSTRAINT fk_member_roles_3 FOREIGN KEY (tenant_id,role_id) REFERENCES roles (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE kb_members ADD CONSTRAINT fk_kb_members_2 FOREIGN KEY (tenant_id,kb_id) REFERENCES knowledge_bases (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE kb_members ADD CONSTRAINT fk_kb_members_3 FOREIGN KEY (tenant_id,member_id) REFERENCES tenant_members (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE kb_members ADD CONSTRAINT fk_kb_members_4 FOREIGN KEY (tenant_id,granted_by) REFERENCES tenant_members (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE file_objects ADD CONSTRAINT fk_file_objects_2 FOREIGN KEY (tenant_id,kb_id) REFERENCES knowledge_bases (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE file_objects ADD CONSTRAINT fk_file_objects_3 FOREIGN KEY (tenant_id,uploaded_by) REFERENCES tenant_members (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE documents ADD CONSTRAINT fk_documents_2 FOREIGN KEY (tenant_id,kb_id) REFERENCES knowledge_bases (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE document_versions ADD CONSTRAINT fk_document_versions_2 FOREIGN KEY (tenant_id,document_id) REFERENCES documents (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE document_versions ADD CONSTRAINT fk_document_versions_3 FOREIGN KEY (tenant_id,file_object_id) REFERENCES file_objects (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE ingest_jobs ADD CONSTRAINT fk_ingest_jobs_2 FOREIGN KEY (tenant_id,document_id) REFERENCES documents (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE document_manifests ADD CONSTRAINT fk_document_manifests_2 FOREIGN KEY (tenant_id,version_id) REFERENCES document_versions (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE document_manifests ADD CONSTRAINT fk_document_manifests_3 FOREIGN KEY (tenant_id,job_id) REFERENCES ingest_jobs (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE chat_sessions ADD CONSTRAINT fk_chat_sessions_2 FOREIGN KEY (tenant_id,owner_member_id) REFERENCES tenant_members (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE chat_turns ADD CONSTRAINT fk_chat_turns_2 FOREIGN KEY (tenant_id,session_id) REFERENCES chat_sessions (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE chat_turns ADD CONSTRAINT fk_chat_turns_3 FOREIGN KEY (tenant_id,requested_by) REFERENCES tenant_members (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE chat_turns ADD CONSTRAINT fk_chat_turns_4 FOREIGN KEY (tenant_id,model_profile_id) REFERENCES model_profiles (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE chat_turns ADD CONSTRAINT fk_chat_turns_5 FOREIGN KEY (tenant_id,retry_of_turn_id) REFERENCES chat_turns (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE chat_messages ADD CONSTRAINT fk_chat_messages_2 FOREIGN KEY (tenant_id,turn_id) REFERENCES chat_turns (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE message_citations ADD CONSTRAINT fk_message_citations_2 FOREIGN KEY (tenant_id,message_id) REFERENCES chat_messages (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE message_citations ADD CONSTRAINT fk_message_citations_3 FOREIGN KEY (tenant_id,document_id) REFERENCES documents (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE message_feedback ADD CONSTRAINT fk_message_feedback_2 FOREIGN KEY (tenant_id,message_id) REFERENCES chat_messages (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE message_feedback ADD CONSTRAINT fk_message_feedback_3 FOREIGN KEY (tenant_id,member_id) REFERENCES tenant_members (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE audit_events ADD CONSTRAINT fk_audit_events_2 FOREIGN KEY (tenant_id,actor_member_id) REFERENCES tenant_members (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE model_usage ADD CONSTRAINT fk_model_usage_2 FOREIGN KEY (tenant_id,member_id) REFERENCES tenant_members (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE model_usage ADD CONSTRAINT fk_model_usage_3 FOREIGN KEY (tenant_id,turn_id) REFERENCES chat_turns (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE model_usage ADD CONSTRAINT fk_model_usage_4 FOREIGN KEY (tenant_id,job_id) REFERENCES ingest_jobs (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE model_usage ADD CONSTRAINT fk_model_usage_5 FOREIGN KEY (tenant_id,model_profile_id) REFERENCES model_profiles (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE api_idempotency_records ADD CONSTRAINT fk_api_idempotency_records_2 FOREIGN KEY (tenant_id,actor_member_id) REFERENCES tenant_members (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE model_call_reservations ADD CONSTRAINT fk_model_call_reservations_2 FOREIGN KEY (tenant_id,turn_id) REFERENCES chat_turns (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE model_call_reservations ADD CONSTRAINT fk_model_call_reservations_3 FOREIGN KEY (tenant_id,job_id) REFERENCES ingest_jobs (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE model_call_reservations ADD CONSTRAINT fk_model_call_reservations_4 FOREIGN KEY (tenant_id,member_id) REFERENCES tenant_members (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE concurrency_leases ADD CONSTRAINT fk_concurrency_leases_2 FOREIGN KEY (tenant_id,turn_id) REFERENCES chat_turns (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE concurrency_leases ADD CONSTRAINT fk_concurrency_leases_3 FOREIGN KEY (tenant_id,job_id) REFERENCES ingest_jobs (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE deletion_requests ADD CONSTRAINT fk_deletion_requests_2 FOREIGN KEY (tenant_id,requested_by) REFERENCES tenant_members (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE deletion_steps ADD CONSTRAINT fk_deletion_steps_2 FOREIGN KEY (tenant_id,request_id) REFERENCES deletion_requests (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE embedding_migrations ADD CONSTRAINT fk_embedding_migrations_2 FOREIGN KEY (tenant_id,source_profile_id) REFERENCES model_profiles (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE embedding_migrations ADD CONSTRAINT fk_embedding_migrations_3 FOREIGN KEY (tenant_id,target_profile_id) REFERENCES model_profiles (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE index_builds ADD CONSTRAINT fk_index_builds_2 FOREIGN KEY (tenant_id,manifest_id) REFERENCES document_manifests (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE index_builds ADD CONSTRAINT fk_index_builds_3 FOREIGN KEY (tenant_id,job_id) REFERENCES ingest_jobs (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE turn_sources ADD CONSTRAINT fk_turn_sources_2 FOREIGN KEY (tenant_id,turn_id) REFERENCES chat_turns (tenant_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE ingest_jobs ADD CONSTRAINT fk_ingest_jobs_3 FOREIGN KEY (tenant_id,document_id,version_id) REFERENCES document_versions (tenant_id,document_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE ingest_jobs ADD CONSTRAINT fk_ingest_jobs_4 FOREIGN KEY (tenant_id,version_id,manifest_id) REFERENCES document_manifests (tenant_id,version_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE document_chunks ADD CONSTRAINT fk_document_chunks_2 FOREIGN KEY (tenant_id,kb_id,document_id) REFERENCES documents (tenant_id,kb_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE document_chunks ADD CONSTRAINT fk_document_chunks_3 FOREIGN KEY (tenant_id,document_id,version_id) REFERENCES document_versions (tenant_id,document_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE document_chunks ADD CONSTRAINT fk_document_chunks_4 FOREIGN KEY (tenant_id,version_id,manifest_id) REFERENCES document_manifests (tenant_id,version_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE chat_messages ADD CONSTRAINT fk_chat_messages_3 FOREIGN KEY (tenant_id,session_id,turn_id) REFERENCES chat_turns (tenant_id,session_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE model_call_reservations ADD CONSTRAINT fk_model_call_reservations_5 FOREIGN KEY (tenant_id,model_profile_id,profile_revision) REFERENCES model_profiles (tenant_id,id,profile_revision) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE turn_sources ADD CONSTRAINT fk_turn_sources_3 FOREIGN KEY (tenant_id,kb_id,document_id,version_id,manifest_id,chunk_id) REFERENCES document_chunks (tenant_id,kb_id,document_id,version_id,manifest_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE turn_sources ADD CONSTRAINT fk_turn_sources_4 FOREIGN KEY (tenant_id,manifest_id,index_build_id,generation) REFERENCES index_builds (tenant_id,manifest_id,id,generation) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE message_citations ADD CONSTRAINT fk_message_citations_4 FOREIGN KEY (tenant_id,document_id,version_id) REFERENCES document_versions (tenant_id,document_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE message_citations ADD CONSTRAINT fk_message_citations_5 FOREIGN KEY (tenant_id,version_id,manifest_id) REFERENCES document_manifests (tenant_id,version_id,id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+
+INSERT INTO permissions (id,code,name,resource_type,action) VALUES
+(1,'kb:create','kb:create','kb','create'),
+(2,'member:manage','member:manage','member','manage'),
+(3,'audit:read','audit:read','audit','read'),
+(4,'model:configure','model:configure','model','configure'),
+(5,'quota:manage','quota:manage','quota','manage');

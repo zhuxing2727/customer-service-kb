@@ -1,0 +1,27 @@
+package com.zhuxing.cskb.governance.domain.model;
+
+public record CallReservation(
+        String id,
+        String callId,
+        String memberId,
+        String turnId,
+        String jobId,
+        String modelProfileId,
+        int profileRevision,
+        String purpose,
+        String state,
+        QuotaAllocation allocations,
+        long reservedTokens,
+        java.math.BigDecimal reservedCost,
+        java.math.BigDecimal actualCost,
+        String currency,
+        Integer maxOutputTokens,
+        String providerRequestId,
+        java.time.Instant dispatchStartedAt,
+        java.time.Instant settledAt,
+        java.time.Instant nextReconcileAt,
+        java.time.Instant reservationExpiresAt,
+        String usageHash,
+        PriceSnapshot price,
+        long requestUnits,
+        long rowVersion) {}

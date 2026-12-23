@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.platform.infrastructure.persistence.mapper.InboxMapper">
+  <resultMap id="receipt" type="com.zhuxing.cskb.platform.infrastructure.persistence.entity.InboxEntity">
+    <constructor>
+      <idArg column="id" javaType="java.lang.String"/>
+      <arg column="payload_hash" javaType="java.lang.String"/>
+      <arg column="processing_status" javaType="java.lang.String"/>
+    </constructor>
+  </resultMap>
+  <select id="find" resultMap="receipt">
+    SELECT id, payload_hash, processing_status FROM inbox_events
+    WHERE tenant_id = #{tenantId} AND consumer_name = #{consumer} AND event_id = #{eventId}
+  </select>
+  <insert id="begin">
+    INSERT INTO inbox_events
+      (id, consumer_name, event_id, event_type, payload_hash, processing_status, received_at)
+    VALUES (#{id}, #{consumer}, #{eventId}, #{eventType}, #{hash}, 'PROCESSING', UTC_TIMESTAMP(3))
+  </insert>
+  <update id="complete">
+    UPDATE inbox_events SET processing_status = 'SUCCEEDED', processed_at = UTC_TIMESTAMP(3),
+      row_version = row_version + 1
+    WHERE tenant_id = #{tenantId} AND consumer_name = #{consumer} AND event_id = #{eventId}
+      AND processing_status = 'PROCESSING'
+  </update>
+</mapper>

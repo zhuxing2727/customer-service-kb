@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.DocumentManifestMapper">
+  <resultMap id="entity" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.entity.DocumentManifestEntity">
+    <id property="id" column="id" />
+    <result property="tenantId" column="tenant_id" />
+    <result property="versionId" column="version_id" />
+    <result property="jobId" column="job_id" />
+    <result property="attempt" column="attempt" />
+    <result property="fencingToken" column="fencing_token" />
+    <result property="status" column="status" />
+    <result property="manifestObjectKey" column="manifest_object_key" />
+    <result property="manifestSha256" column="manifest_sha256" />
+    <result property="contentSignature" column="content_signature" />
+    <result property="parserSignature" column="parser_signature" />
+    <result property="chunkSignature" column="chunk_signature" />
+    <result property="chunkCount" column="chunk_count" />
+    <result property="importedChunkCount" column="imported_chunk_count" />
+    <result property="indexTargetsJson" column="index_targets_json" />
+  </resultMap>
+  <select id="find" resultMap="entity">SELECT * FROM document_manifests WHERE tenant_id = #{tenantId} AND id = #{manifestId}</select>
+  <select id="lock" resultMap="entity">SELECT * FROM document_manifests WHERE tenant_id = #{tenantId} AND id = #{manifestId} FOR UPDATE</select>
+  <insert id="insertManifest">
+    INSERT INTO document_manifests (id, version_id, job_id, attempt, fencing_token, status, manifest_object_key,
+      manifest_sha256, content_signature, parser_signature, chunk_signature, chunk_count, imported_chunk_count, index_targets_json)
+    VALUES (#{entity.id}, #{entity.versionId}, #{entity.jobId}, #{entity.attempt}, #{entity.fencingToken}, 'STAGING',
+      #{entity.manifestObjectKey}, #{entity.manifestSha256}, #{entity.contentSignature}, #{entity.parserSignature},
+      #{entity.chunkSignature}, #{entity.chunkCount}, 0, #{entity.indexTargetsJson})
+  </insert>
+  <update id="validated">
+    UPDATE document_manifests SET status = 'VALIDATED', imported_chunk_count = #{count}, validated_at = UTC_TIMESTAMP(3),
+      row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND id = #{manifestId} AND status = 'STAGING' AND chunk_count = #{count}
+  </update>
+  <update id="retire">
+    UPDATE document_manifests SET status = 'RETIRED', retire_after = DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 7 DAY),
+      row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND id = #{manifestId} AND status = 'ACTIVE'
+  </update>
+  <update id="activate">
+    UPDATE document_manifests SET status = 'ACTIVE', row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND id = #{manifestId} AND status = 'VALIDATED' AND imported_chunk_count = chunk_count
+  </update>
+</mapper>

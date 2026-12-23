@@ -1,0 +1,15 @@
+**/.git
+**/node_modules
+**/dist
+**/target
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.iml
+.env
+.env.*
+!.env.example
+*.zip
+**/.env
+**/.env.local
+**/.bootstrap

@@ -1,0 +1,4104 @@
+{
+  "schemaVersion": 1,
+  "examples": [
+    {
+      "operationId": "getAuthCsrf",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 19
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/auth/csrf",
+          "pathTemplate": "/api/v1/auth/csrf",
+          "operationId": "getAuthCsrf",
+          "headers": {}
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "token": "synthetic-invitation-token-0123456789abcdef"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/auth/csrf",
+          "pathTemplate": "/api/v1/auth/csrf",
+          "operationId": "getAuthCsrf",
+          "headers": {},
+          "query": {
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postAuthLogin",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 20
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/auth/login",
+          "pathTemplate": "/api/v1/auth/login",
+          "operationId": "postAuthLogin",
+          "headers": {
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "loginName": "support.agent@example.invalid",
+            "password": "synthetic-password-123"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "user": {
+              "userId": "9001",
+              "loginName": "support.agent@example.invalid",
+              "displayName": "synthetic-value"
+            },
+            "expiresAt": "2026-12-04T10:00:00Z"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/auth/login",
+          "pathTemplate": "/api/v1/auth/login",
+          "operationId": "postAuthLogin",
+          "headers": {
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "loginName": "support.agent@example.invalid",
+            "password": "synthetic-password-123",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postAuthLogout",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 21
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "pathTemplate": "/api/v1/auth/logout",
+          "operationId": "postAuthLogout",
+          "headers": {
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          }
+        },
+        "expectedStatus": 204
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "pathTemplate": "/api/v1/auth/logout",
+          "operationId": "postAuthLogout",
+          "headers": {
+            "X-CSRF-Token": "",
+            "Origin": "https://kb.example.invalid"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postAuthLogoutAll",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 22
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/auth/logout-all",
+          "pathTemplate": "/api/v1/auth/logout-all",
+          "operationId": "postAuthLogoutAll",
+          "headers": {
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "currentPassword": "synthetic-current-password"
+          }
+        },
+        "expectedStatus": 204
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/auth/logout-all",
+          "pathTemplate": "/api/v1/auth/logout-all",
+          "operationId": "postAuthLogoutAll",
+          "headers": {
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "currentPassword": "synthetic-current-password",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getAuthMe",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 23
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/auth/me",
+          "pathTemplate": "/api/v1/auth/me",
+          "operationId": "getAuthMe",
+          "headers": {}
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "user": {
+              "userId": "9001",
+              "loginName": "support.agent@example.invalid",
+              "displayName": "synthetic-value"
+            },
+            "tenants": [
+              {
+                "tenantId": "9001",
+                "name": "Support KB",
+                "memberId": "9001",
+                "permissions": [
+                  "synthetic-value"
+                ]
+              }
+            ]
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/auth/me",
+          "pathTemplate": "/api/v1/auth/me",
+          "operationId": "getAuthMe",
+          "headers": {},
+          "query": {
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getAuthSessions",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 24
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/auth/sessions",
+          "pathTemplate": "/api/v1/auth/sessions",
+          "operationId": "getAuthSessions",
+          "headers": {}
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "sessionId": "9001",
+                "deviceSummary": "synthetic-value",
+                "lastActiveAt": "2026-12-04T10:00:00Z",
+                "expiresAt": "2026-12-04T10:00:00Z",
+                "current": false
+              }
+            ]
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/auth/sessions",
+          "pathTemplate": "/api/v1/auth/sessions",
+          "operationId": "getAuthSessions",
+          "headers": {},
+          "query": {
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "deleteAuthSessionsBySessionId",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 25
+      },
+      "positive": {
+        "request": {
+          "method": "DELETE",
+          "path": "/api/v1/auth/sessions/7001",
+          "pathTemplate": "/api/v1/auth/sessions/{sessionId}",
+          "operationId": "deleteAuthSessionsBySessionId",
+          "headers": {
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          }
+        },
+        "expectedStatus": 204
+      },
+      "negative": {
+        "request": {
+          "method": "DELETE",
+          "path": "/api/v1/auth/sessions/000",
+          "pathTemplate": "/api/v1/auth/sessions/{sessionId}",
+          "operationId": "deleteAuthSessionsBySessionId",
+          "headers": {
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "putAuthPassword",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 26
+      },
+      "positive": {
+        "request": {
+          "method": "PUT",
+          "path": "/api/v1/auth/password",
+          "pathTemplate": "/api/v1/auth/password",
+          "operationId": "putAuthPassword",
+          "headers": {
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "oldPassword": "synthetic-old-password",
+            "newPassword": "synthetic-new-password-123"
+          }
+        },
+        "expectedStatus": 204
+      },
+      "negative": {
+        "request": {
+          "method": "PUT",
+          "path": "/api/v1/auth/password",
+          "pathTemplate": "/api/v1/auth/password",
+          "operationId": "putAuthPassword",
+          "headers": {
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "oldPassword": "synthetic-old-password",
+            "newPassword": "synthetic-new-password-123",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getTenantsCurrent",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 27
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/tenants/current",
+          "pathTemplate": "/api/v1/tenants/current",
+          "operationId": "getTenantsCurrent",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "tenantId": "9001",
+            "name": "Support KB",
+            "status": "ACTIVE",
+            "timezone": "synthetic-value",
+            "retentionPolicy": {
+              "schemaVersion": 1,
+              "chatRetentionDays": 1,
+              "backupRetentionDays": 1
+            }
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/tenants/current",
+          "pathTemplate": "/api/v1/tenants/current",
+          "operationId": "getTenantsCurrent",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getMembers",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 28
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/members",
+          "pathTemplate": "/api/v1/members",
+          "operationId": "getMembers",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page",
+            "status": "ACTIVE",
+            "keyword": "return"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "memberId": "9001",
+                "user": {
+                  "userId": "9001",
+                  "loginName": "support.agent@example.invalid",
+                  "displayName": "synthetic-value"
+                },
+                "status": "ACTIVE",
+                "roleIds": [
+                  "20"
+                ],
+                "rowVersion": 1
+              }
+            ],
+            "nextCursor": null
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/members",
+          "pathTemplate": "/api/v1/members",
+          "operationId": "getMembers",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page",
+            "status": "ACTIVE",
+            "keyword": "return",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postMembersInvitations",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 29
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/members/invitations",
+          "pathTemplate": "/api/v1/members/invitations",
+          "operationId": "postMembersInvitations",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "loginName": "support.agent@example.invalid",
+            "roleIds": [
+              "20"
+            ]
+          }
+        },
+        "expectedStatus": 201,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "memberId": "9001",
+            "status": "INVITED",
+            "invitationUrl": "https://kb.example.invalid/synthetic",
+            "expiresAt": "2026-12-04T10:00:00Z"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/members/invitations",
+          "pathTemplate": "/api/v1/members/invitations",
+          "operationId": "postMembersInvitations",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "loginName": "support.agent@example.invalid",
+            "roleIds": [
+              "20"
+            ],
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postAuthAcceptInvitation",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 30
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/auth/accept-invitation",
+          "pathTemplate": "/api/v1/auth/accept-invitation",
+          "operationId": "postAuthAcceptInvitation",
+          "headers": {
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "token": "synthetic-invitation-token-0123456789abcdef",
+            "newPassword": "synthetic-new-password-123"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "memberId": "9001",
+            "tenantId": "9001",
+            "status": "ACTIVE"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/auth/accept-invitation",
+          "pathTemplate": "/api/v1/auth/accept-invitation",
+          "operationId": "postAuthAcceptInvitation",
+          "headers": {
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "token": "synthetic-invitation-token-0123456789abcdef",
+            "newPassword": "synthetic-new-password-123",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "patchMembersById",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 31
+      },
+      "positive": {
+        "request": {
+          "method": "PATCH",
+          "path": "/api/v1/members/3001",
+          "pathTemplate": "/api/v1/members/{id}",
+          "operationId": "patchMembersById",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "status": "ACTIVE",
+            "rowVersion": 1
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "memberId": "9001",
+            "user": {
+              "userId": "9001",
+              "loginName": "support.agent@example.invalid",
+              "displayName": "synthetic-value"
+            },
+            "status": "ACTIVE",
+            "roleIds": [
+              "20"
+            ],
+            "rowVersion": 1
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "PATCH",
+          "path": "/api/v1/members/3001",
+          "pathTemplate": "/api/v1/members/{id}",
+          "operationId": "patchMembersById",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "status": "ACTIVE",
+            "rowVersion": 1,
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getRoles",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 32
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/roles",
+          "pathTemplate": "/api/v1/roles",
+          "operationId": "getRoles",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "roleId": "9001",
+                "code": "TENANT_ADMIN",
+                "name": "Support KB",
+                "permissions": [
+                  "synthetic-value"
+                ]
+              }
+            ]
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/roles",
+          "pathTemplate": "/api/v1/roles",
+          "operationId": "getRoles",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "putMembersByIdRoles",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 33
+      },
+      "positive": {
+        "request": {
+          "method": "PUT",
+          "path": "/api/v1/members/3001/roles",
+          "pathTemplate": "/api/v1/members/{id}/roles",
+          "operationId": "putMembersByIdRoles",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "roleIds": [
+              "20"
+            ],
+            "rowVersion": 1
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "memberId": "9001",
+            "user": {
+              "userId": "9001",
+              "loginName": "support.agent@example.invalid",
+              "displayName": "synthetic-value"
+            },
+            "status": "ACTIVE",
+            "roleIds": [
+              "20"
+            ],
+            "rowVersion": 1
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "PUT",
+          "path": "/api/v1/members/3001/roles",
+          "pathTemplate": "/api/v1/members/{id}/roles",
+          "operationId": "putMembersByIdRoles",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "roleIds": [
+              "20"
+            ],
+            "rowVersion": 1,
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getKnowledgeBases",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 41
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/knowledge-bases",
+          "pathTemplate": "/api/v1/knowledge-bases",
+          "operationId": "getKnowledgeBases",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page",
+            "keyword": "return"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "kbId": "42",
+                "name": "Support KB",
+                "description": "Synthetic fixture",
+                "status": "ACTIVE",
+                "rowVersion": 1,
+                "permissions": [
+                  "synthetic-value"
+                ]
+              }
+            ],
+            "nextCursor": null
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/knowledge-bases",
+          "pathTemplate": "/api/v1/knowledge-bases",
+          "operationId": "getKnowledgeBases",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page",
+            "keyword": "return",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postKnowledgeBases",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 42
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/knowledge-bases",
+          "pathTemplate": "/api/v1/knowledge-bases",
+          "operationId": "postKnowledgeBases",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "name": "Support KB"
+          }
+        },
+        "expectedStatus": 201,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "kbId": "42",
+            "name": "Support KB",
+            "description": "Synthetic fixture",
+            "status": "ACTIVE",
+            "rowVersion": 1,
+            "permissions": [
+              "synthetic-value"
+            ]
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/knowledge-bases",
+          "pathTemplate": "/api/v1/knowledge-bases",
+          "operationId": "postKnowledgeBases",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "name": "Support KB",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getKnowledgeBasesByKbId",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 43
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/knowledge-bases/42",
+          "pathTemplate": "/api/v1/knowledge-bases/{kbId}",
+          "operationId": "getKnowledgeBasesByKbId",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "kbId": "42",
+            "name": "Support KB",
+            "description": "Synthetic fixture",
+            "status": "ACTIVE",
+            "rowVersion": 1,
+            "permissions": [
+              "synthetic-value"
+            ]
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/knowledge-bases/000",
+          "pathTemplate": "/api/v1/knowledge-bases/{kbId}",
+          "operationId": "getKnowledgeBasesByKbId",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "patchKnowledgeBasesByKbId",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 44
+      },
+      "positive": {
+        "request": {
+          "method": "PATCH",
+          "path": "/api/v1/knowledge-bases/42",
+          "pathTemplate": "/api/v1/knowledge-bases/{kbId}",
+          "operationId": "patchKnowledgeBasesByKbId",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "rowVersion": 1,
+            "name": "Support KB"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "kbId": "42",
+            "name": "Support KB",
+            "description": "Synthetic fixture",
+            "status": "ACTIVE",
+            "rowVersion": 1,
+            "permissions": [
+              "synthetic-value"
+            ]
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "PATCH",
+          "path": "/api/v1/knowledge-bases/42",
+          "pathTemplate": "/api/v1/knowledge-bases/{kbId}",
+          "operationId": "patchKnowledgeBasesByKbId",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "rowVersion": 1,
+            "name": "Support KB",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "deleteKnowledgeBasesByKbId",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 45
+      },
+      "positive": {
+        "request": {
+          "method": "DELETE",
+          "path": "/api/v1/knowledge-bases/42",
+          "pathTemplate": "/api/v1/knowledge-bases/{kbId}",
+          "operationId": "deleteKnowledgeBasesByKbId",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001"
+          },
+          "body": {
+            "confirmName": "Support KB"
+          }
+        },
+        "expectedStatus": 202,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "deleteRequestId": "9001",
+            "status": "ACCEPTED",
+            "statusUrl": "synthetic-value"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "DELETE",
+          "path": "/api/v1/knowledge-bases/42",
+          "pathTemplate": "/api/v1/knowledge-bases/{kbId}",
+          "operationId": "deleteKnowledgeBasesByKbId",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001"
+          },
+          "body": {
+            "confirmName": "Support KB",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getKnowledgeBasesByKbIdMembers",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 46
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/knowledge-bases/42/members",
+          "pathTemplate": "/api/v1/knowledge-bases/{kbId}/members",
+          "operationId": "getKnowledgeBasesByKbIdMembers",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "memberId": "9001",
+                "kbId": "42",
+                "displayName": "synthetic-value",
+                "kbRole": "EDITOR"
+              }
+            ],
+            "nextCursor": null
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/knowledge-bases/42/members",
+          "pathTemplate": "/api/v1/knowledge-bases/{kbId}/members",
+          "operationId": "getKnowledgeBasesByKbIdMembers",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "putKnowledgeBasesByKbIdMembersByMemberId",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 47
+      },
+      "positive": {
+        "request": {
+          "method": "PUT",
+          "path": "/api/v1/knowledge-bases/42/members/51",
+          "pathTemplate": "/api/v1/knowledge-bases/{kbId}/members/{memberId}",
+          "operationId": "putKnowledgeBasesByKbIdMembersByMemberId",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "kbRole": "EDITOR"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "memberId": "9001",
+            "kbId": "42",
+            "displayName": "synthetic-value",
+            "kbRole": "EDITOR"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "PUT",
+          "path": "/api/v1/knowledge-bases/42/members/51",
+          "pathTemplate": "/api/v1/knowledge-bases/{kbId}/members/{memberId}",
+          "operationId": "putKnowledgeBasesByKbIdMembersByMemberId",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "kbRole": "EDITOR",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "deleteKnowledgeBasesByKbIdMembersByMemberId",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 48
+      },
+      "positive": {
+        "request": {
+          "method": "DELETE",
+          "path": "/api/v1/knowledge-bases/42/members/51",
+          "pathTemplate": "/api/v1/knowledge-bases/{kbId}/members/{memberId}",
+          "operationId": "deleteKnowledgeBasesByKbIdMembersByMemberId",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          }
+        },
+        "expectedStatus": 202,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "memberId": "9001",
+            "kbId": "42",
+            "revoked": true
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "DELETE",
+          "path": "/api/v1/knowledge-bases/000/members/51",
+          "pathTemplate": "/api/v1/knowledge-bases/{kbId}/members/{memberId}",
+          "operationId": "deleteKnowledgeBasesByKbIdMembersByMemberId",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "createUpload",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 49
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/uploads",
+          "pathTemplate": "/api/v1/uploads",
+          "operationId": "createUpload",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001"
+          },
+          "body": {
+            "kbId": "42",
+            "fileName": "guide.pdf",
+            "size": 2048,
+            "mime": "application/pdf"
+          }
+        },
+        "expectedStatus": 201,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "fileObjectId": "9001",
+            "uploadUrl": "https://kb.example.invalid/synthetic",
+            "expiresAt": "2026-12-04T10:00:00Z"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/uploads",
+          "pathTemplate": "/api/v1/uploads",
+          "operationId": "createUpload",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001"
+          },
+          "body": {
+            "kbId": "42",
+            "fileName": "guide.pdf",
+            "size": 2048,
+            "mime": "application/pdf",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "completeUpload",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 50
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/uploads/8001/complete",
+          "pathTemplate": "/api/v1/uploads/{fileObjectId}/complete",
+          "operationId": "completeUpload",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001"
+          },
+          "body": {
+            "title": "Returns policy"
+          }
+        },
+        "expectedStatus": 202,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "documentId": "9001",
+            "versionId": "9002",
+            "jobId": "9001"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/uploads/8001/complete",
+          "pathTemplate": "/api/v1/uploads/{fileObjectId}/complete",
+          "operationId": "completeUpload",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001"
+          },
+          "body": {
+            "title": "Returns policy",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getKnowledgeBasesByKbIdDocuments",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 51
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/knowledge-bases/42/documents",
+          "pathTemplate": "/api/v1/knowledge-bases/{kbId}/documents",
+          "operationId": "getKnowledgeBasesByKbIdDocuments",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page",
+            "status": "ACTIVE",
+            "keyword": "return"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "documentId": "9001",
+                "kbId": "42",
+                "title": "Returns policy",
+                "state": "DRAFT",
+                "publishedVersionId": null,
+                "rowVersion": 1
+              }
+            ],
+            "nextCursor": null
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/knowledge-bases/42/documents",
+          "pathTemplate": "/api/v1/knowledge-bases/{kbId}/documents",
+          "operationId": "getKnowledgeBasesByKbIdDocuments",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page",
+            "status": "ACTIVE",
+            "keyword": "return",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getDocumentsByDocumentId",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 52
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/documents/9002",
+          "pathTemplate": "/api/v1/documents/{documentId}",
+          "operationId": "getDocumentsByDocumentId",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "documentId": "9001",
+            "kbId": "42",
+            "title": "Returns policy",
+            "state": "DRAFT",
+            "publishedVersionId": null,
+            "rowVersion": 1
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/documents/000",
+          "pathTemplate": "/api/v1/documents/{documentId}",
+          "operationId": "getDocumentsByDocumentId",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "patchDocumentsByDocumentId",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 53
+      },
+      "positive": {
+        "request": {
+          "method": "PATCH",
+          "path": "/api/v1/documents/9002",
+          "pathTemplate": "/api/v1/documents/{documentId}",
+          "operationId": "patchDocumentsByDocumentId",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "rowVersion": 1,
+            "title": "Returns policy"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "documentId": "9001",
+            "kbId": "42",
+            "title": "Returns policy",
+            "state": "DRAFT",
+            "publishedVersionId": null,
+            "rowVersion": 1
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "PATCH",
+          "path": "/api/v1/documents/9002",
+          "pathTemplate": "/api/v1/documents/{documentId}",
+          "operationId": "patchDocumentsByDocumentId",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "rowVersion": 1,
+            "title": "Returns policy",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getDocumentsByDocumentIdVersions",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 54
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/documents/9002/versions",
+          "pathTemplate": "/api/v1/documents/{documentId}/versions",
+          "operationId": "getDocumentsByDocumentIdVersions",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "versionId": "9002",
+                "documentId": "9001",
+                "versionNo": 1,
+                "processingStatus": "PENDING",
+                "activeManifestId": null,
+                "pageCount": null,
+                "chunkCount": 2,
+                "failureCode": null
+              }
+            ],
+            "nextCursor": null
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/documents/9002/versions",
+          "pathTemplate": "/api/v1/documents/{documentId}/versions",
+          "operationId": "getDocumentsByDocumentIdVersions",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getDocumentsByDocumentIdVersionsByVersionId",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 55
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/documents/9002/versions/9003",
+          "pathTemplate": "/api/v1/documents/{documentId}/versions/{versionId}",
+          "operationId": "getDocumentsByDocumentIdVersionsByVersionId",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "versionId": "9002",
+            "documentId": "9001",
+            "versionNo": 1,
+            "processingStatus": "PENDING",
+            "activeManifestId": null,
+            "pageCount": null,
+            "chunkCount": 2,
+            "failureCode": null
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/documents/000/versions/9003",
+          "pathTemplate": "/api/v1/documents/{documentId}/versions/{versionId}",
+          "operationId": "getDocumentsByDocumentIdVersionsByVersionId",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "publishVersion",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 56
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/documents/9002/publish",
+          "pathTemplate": "/api/v1/documents/{documentId}/publish",
+          "operationId": "publishVersion",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001"
+          },
+          "body": {
+            "versionId": "9002",
+            "expectedRowVersion": 1
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "documentId": "9001",
+            "versionId": "9002",
+            "rowVersion": 1
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/documents/9002/publish",
+          "pathTemplate": "/api/v1/documents/{documentId}/publish",
+          "operationId": "publishVersion",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001"
+          },
+          "body": {
+            "versionId": "9002",
+            "expectedRowVersion": 1,
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getDocumentsByDocumentIdVersionsByVersionIdChunks",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 57
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/documents/9002/versions/9003/chunks",
+          "pathTemplate": "/api/v1/documents/{documentId}/versions/{versionId}/chunks",
+          "operationId": "getDocumentsByDocumentIdVersionsByVersionIdChunks",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "chunkId": "9001",
+                "chunkOrdinal": 1,
+                "content": "synthetic-value",
+                "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "location": {
+                  "pageStart": null,
+                  "pageEnd": null,
+                  "headingPath": null,
+                  "charStart": 1,
+                  "charEnd": 1
+                }
+              }
+            ],
+            "nextCursor": null
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/documents/9002/versions/9003/chunks",
+          "pathTemplate": "/api/v1/documents/{documentId}/versions/{versionId}/chunks",
+          "operationId": "getDocumentsByDocumentIdVersionsByVersionIdChunks",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getDocumentsByDocumentIdVersionsByVersionIdDownload",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 58
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/documents/9002/versions/9003/download",
+          "pathTemplate": "/api/v1/documents/{documentId}/versions/{versionId}/download",
+          "operationId": "getDocumentsByDocumentIdVersionsByVersionIdDownload",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 200
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/documents/000/versions/9003/download",
+          "pathTemplate": "/api/v1/documents/{documentId}/versions/{versionId}/download",
+          "operationId": "getDocumentsByDocumentIdVersionsByVersionIdDownload",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "deleteDocument",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 59
+      },
+      "positive": {
+        "request": {
+          "method": "DELETE",
+          "path": "/api/v1/documents/9002",
+          "pathTemplate": "/api/v1/documents/{documentId}",
+          "operationId": "deleteDocument",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001"
+          },
+          "body": {
+            "expectedRowVersion": 1
+          }
+        },
+        "expectedStatus": 202,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "deleteRequestId": "9001",
+            "status": "ACCEPTED",
+            "statusUrl": "synthetic-value"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "DELETE",
+          "path": "/api/v1/documents/9002",
+          "pathTemplate": "/api/v1/documents/{documentId}",
+          "operationId": "deleteDocument",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001"
+          },
+          "body": {
+            "expectedRowVersion": 1,
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getJobsByJobId",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 60
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/jobs/9001",
+          "pathTemplate": "/api/v1/jobs/{jobId}",
+          "operationId": "getJobsByJobId",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "jobId": "9001",
+            "documentId": "9001",
+            "status": "QUEUED",
+            "stage": "PARSING",
+            "progress": 25,
+            "retryable": false,
+            "errorCode": null,
+            "rowVersion": 1
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/jobs/000",
+          "pathTemplate": "/api/v1/jobs/{jobId}",
+          "operationId": "getJobsByJobId",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postJobsByJobIdRetry",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 61
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/jobs/9001/retry",
+          "pathTemplate": "/api/v1/jobs/{jobId}/retry",
+          "operationId": "postJobsByJobIdRetry",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001"
+          },
+          "body": {
+            "expectedRowVersion": 1
+          }
+        },
+        "expectedStatus": 202,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "jobId": "9001",
+            "status": "QUEUED"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/jobs/9001/retry",
+          "pathTemplate": "/api/v1/jobs/{jobId}/retry",
+          "operationId": "postJobsByJobIdRetry",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001"
+          },
+          "body": {
+            "expectedRowVersion": 1,
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postJobsByJobIdCancel",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 62
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/jobs/9001/cancel",
+          "pathTemplate": "/api/v1/jobs/{jobId}/cancel",
+          "operationId": "postJobsByJobIdCancel",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          }
+        },
+        "expectedStatus": 202,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "jobId": "9001",
+            "status": "QUEUED"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/jobs/000/cancel",
+          "pathTemplate": "/api/v1/jobs/{jobId}/cancel",
+          "operationId": "postJobsByJobIdCancel",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postChatSessions",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 70
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/chat/sessions",
+          "pathTemplate": "/api/v1/chat/sessions",
+          "operationId": "postChatSessions",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "kbIds": [
+              "42"
+            ]
+          }
+        },
+        "expectedStatus": 201,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "sessionId": "9001",
+            "title": "Returns policy",
+            "kbIds": [
+              "42"
+            ],
+            "activeTurnId": null,
+            "rowVersion": 1
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/chat/sessions",
+          "pathTemplate": "/api/v1/chat/sessions",
+          "operationId": "postChatSessions",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "kbIds": [
+              "42"
+            ],
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getChatSessions",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 71
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/chat/sessions",
+          "pathTemplate": "/api/v1/chat/sessions",
+          "operationId": "getChatSessions",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "sessionId": "9001",
+                "title": "Returns policy",
+                "kbIds": [
+                  "42"
+                ],
+                "activeTurnId": null,
+                "rowVersion": 1
+              }
+            ],
+            "nextCursor": null
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/chat/sessions",
+          "pathTemplate": "/api/v1/chat/sessions",
+          "operationId": "getChatSessions",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getChatSessionsBySessionId",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 72
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/chat/sessions/7001",
+          "pathTemplate": "/api/v1/chat/sessions/{sessionId}",
+          "operationId": "getChatSessionsBySessionId",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "sessionId": "9001",
+            "title": "Returns policy",
+            "kbIds": [
+              "42"
+            ],
+            "activeTurnId": null,
+            "rowVersion": 1
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/chat/sessions/000",
+          "pathTemplate": "/api/v1/chat/sessions/{sessionId}",
+          "operationId": "getChatSessionsBySessionId",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "patchChatSessionsBySessionId",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 73
+      },
+      "positive": {
+        "request": {
+          "method": "PATCH",
+          "path": "/api/v1/chat/sessions/7001",
+          "pathTemplate": "/api/v1/chat/sessions/{sessionId}",
+          "operationId": "patchChatSessionsBySessionId",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "title": "Returns policy",
+            "rowVersion": 1
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "sessionId": "9001",
+            "title": "Returns policy",
+            "kbIds": [
+              "42"
+            ],
+            "activeTurnId": null,
+            "rowVersion": 1
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "PATCH",
+          "path": "/api/v1/chat/sessions/7001",
+          "pathTemplate": "/api/v1/chat/sessions/{sessionId}",
+          "operationId": "patchChatSessionsBySessionId",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "title": "Returns policy",
+            "rowVersion": 1,
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "deleteChatSessionsBySessionId",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 74
+      },
+      "positive": {
+        "request": {
+          "method": "DELETE",
+          "path": "/api/v1/chat/sessions/7001",
+          "pathTemplate": "/api/v1/chat/sessions/{sessionId}",
+          "operationId": "deleteChatSessionsBySessionId",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001"
+          }
+        },
+        "expectedStatus": 202,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "deleteRequestId": "9001",
+            "status": "ACCEPTED",
+            "statusUrl": "synthetic-value"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "DELETE",
+          "path": "/api/v1/chat/sessions/000",
+          "pathTemplate": "/api/v1/chat/sessions/{sessionId}",
+          "operationId": "deleteChatSessionsBySessionId",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getChatSessionsBySessionIdMessages",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 75
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/chat/sessions/7001/messages",
+          "pathTemplate": "/api/v1/chat/sessions/{sessionId}/messages",
+          "operationId": "getChatSessionsBySessionIdMessages",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "messageId": "9001",
+                "turnId": "9001",
+                "role": "USER",
+                "sequenceNo": 1,
+                "content": null,
+                "contentStatus": "FINAL",
+                "sourceVisibility": "NORMAL",
+                "citationCount": 1
+              }
+            ],
+            "nextCursor": null
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/chat/sessions/7001/messages",
+          "pathTemplate": "/api/v1/chat/sessions/{sessionId}/messages",
+          "operationId": "getChatSessionsBySessionIdMessages",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "createTurn",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 76
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/chat/sessions/7001/turns",
+          "pathTemplate": "/api/v1/chat/sessions/{sessionId}/turns",
+          "operationId": "createTurn",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001",
+            "Accept": "text/event-stream, application/json"
+          },
+          "body": {
+            "question": "What is the return period?"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "turnId": "9001",
+            "sessionId": "9001",
+            "status": "CREATED",
+            "messageId": null,
+            "content": null,
+            "contentStatus": null,
+            "persisted": true
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        },
+        "streamExample": "contracts/sse/examples.json",
+        "contentTypeBranches": [
+          "text/event-stream",
+          "application/json"
+        ]
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/chat/sessions/7001/turns",
+          "pathTemplate": "/api/v1/chat/sessions/{sessionId}/turns",
+          "operationId": "createTurn",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid",
+            "Idempotency-Key": "idem.synthetic.0001",
+            "Accept": "text/event-stream, application/json"
+          },
+          "body": {
+            "question": "What is the return period?",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getTurn",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 77
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/chat/turns/9101",
+          "pathTemplate": "/api/v1/chat/turns/{turnId}",
+          "operationId": "getTurn",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "turnId": "9001",
+            "sessionId": "9001",
+            "status": "CREATED",
+            "messageId": null,
+            "content": null,
+            "contentStatus": null,
+            "persisted": true
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/chat/turns/000",
+          "pathTemplate": "/api/v1/chat/turns/{turnId}",
+          "operationId": "getTurn",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "cancelTurn",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 78
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/chat/turns/9101/cancel",
+          "pathTemplate": "/api/v1/chat/turns/{turnId}/cancel",
+          "operationId": "cancelTurn",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          }
+        },
+        "expectedStatus": 202,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "turnId": "9001",
+            "sessionId": "9001",
+            "status": "CREATED",
+            "messageId": null,
+            "content": null,
+            "contentStatus": null,
+            "persisted": true
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/chat/turns/000/cancel",
+          "pathTemplate": "/api/v1/chat/turns/{turnId}/cancel",
+          "operationId": "cancelTurn",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getChatMessagesByMessageIdCitationsByCitationNo",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 79
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/chat/messages/9200/citations/1",
+          "pathTemplate": "/api/v1/chat/messages/{messageId}/citations/{citationNo}",
+          "operationId": "getChatMessagesByMessageIdCitationsByCitationNo",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "citationNo": 1,
+            "status": "AVAILABLE",
+            "title": "Returns policy",
+            "excerpt": null,
+            "location": null,
+            "reasonCode": "ANSWER_USEFUL"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/chat/messages/000/citations/1",
+          "pathTemplate": "/api/v1/chat/messages/{messageId}/citations/{citationNo}",
+          "operationId": "getChatMessagesByMessageIdCitationsByCitationNo",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "putChatMessagesByMessageIdFeedback",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 80
+      },
+      "positive": {
+        "request": {
+          "method": "PUT",
+          "path": "/api/v1/chat/messages/9200/feedback",
+          "pathTemplate": "/api/v1/chat/messages/{messageId}/feedback",
+          "operationId": "putChatMessagesByMessageIdFeedback",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "rating": "UP"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "messageId": "9001",
+            "rating": "UP",
+            "reasonCode": "ANSWER_USEFUL",
+            "comment": "Synthetic feedback"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "PUT",
+          "path": "/api/v1/chat/messages/9200/feedback",
+          "pathTemplate": "/api/v1/chat/messages/{messageId}/feedback",
+          "operationId": "putChatMessagesByMessageIdFeedback",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "rating": "UP",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getAdminModelProfiles",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 81
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/admin/model-profiles",
+          "pathTemplate": "/api/v1/admin/model-profiles",
+          "operationId": "getAdminModelProfiles",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "profileId": "9001",
+                "name": "Support KB",
+                "modelType": "CHAT",
+                "providerCode": "synthetic-value",
+                "modelName": "synthetic-value",
+                "profileRevision": 1,
+                "maxInputTokens": 1,
+                "maxOutputTokens": 512,
+                "embeddingDimension": null
+              }
+            ]
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/admin/model-profiles",
+          "pathTemplate": "/api/v1/admin/model-profiles",
+          "operationId": "getAdminModelProfiles",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "putAdminModelPolicy",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 82
+      },
+      "positive": {
+        "request": {
+          "method": "PUT",
+          "path": "/api/v1/admin/model-policy",
+          "pathTemplate": "/api/v1/admin/model-policy",
+          "operationId": "putAdminModelPolicy",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "chatProfileId": "3001",
+            "revision": 1
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "chatProfileId": "3001",
+            "rerankProfileId": null,
+            "revision": 1,
+            "rewriteEnabled": false,
+            "rerankEnabled": false
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "PUT",
+          "path": "/api/v1/admin/model-policy",
+          "pathTemplate": "/api/v1/admin/model-policy",
+          "operationId": "putAdminModelPolicy",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "chatProfileId": "3001",
+            "revision": 1,
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getAdminQuotas",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 83
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/admin/quotas",
+          "pathTemplate": "/api/v1/admin/quotas",
+          "operationId": "getAdminQuotas",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "billingPeriod": "2026-12"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "quotaId": "9001",
+                "scopeType": "TENANT",
+                "scopeId": "9001",
+                "periodStart": "2026-12-04T10:00:00Z",
+                "periodEnd": "2026-12-04T10:00:00Z",
+                "requestLimit": 1,
+                "tokenLimit": 1,
+                "costLimit": "100.00000000",
+                "reservedCost": "100.00000000",
+                "spentCost": "100.00000000",
+                "reservedTokens": 1,
+                "spentTokens": 1,
+                "spentRequests": 1,
+                "concurrencyLimit": 1,
+                "currency": "USD",
+                "rowVersion": 1
+              }
+            ]
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/admin/quotas",
+          "pathTemplate": "/api/v1/admin/quotas",
+          "operationId": "getAdminQuotas",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "billingPeriod": "2026-12",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "putAdminQuotasById",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 84
+      },
+      "positive": {
+        "request": {
+          "method": "PUT",
+          "path": "/api/v1/admin/quotas/3001",
+          "pathTemplate": "/api/v1/admin/quotas/{id}",
+          "operationId": "putAdminQuotasById",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "requestLimit": 1,
+            "tokenLimit": 1,
+            "costLimit": "100.00000000",
+            "concurrencyLimit": 1,
+            "rowVersion": 1
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "quotaId": "9001",
+            "scopeType": "TENANT",
+            "scopeId": "9001",
+            "periodStart": "2026-12-04T10:00:00Z",
+            "periodEnd": "2026-12-04T10:00:00Z",
+            "requestLimit": 1,
+            "tokenLimit": 1,
+            "costLimit": "100.00000000",
+            "reservedCost": "100.00000000",
+            "spentCost": "100.00000000",
+            "reservedTokens": 1,
+            "spentTokens": 1,
+            "spentRequests": 1,
+            "concurrencyLimit": 1,
+            "currency": "USD",
+            "rowVersion": 1
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "PUT",
+          "path": "/api/v1/admin/quotas/3001",
+          "pathTemplate": "/api/v1/admin/quotas/{id}",
+          "operationId": "putAdminQuotasById",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "X-CSRF-Token": "synthetic-csrf",
+            "Origin": "https://kb.example.invalid"
+          },
+          "body": {
+            "requestLimit": 1,
+            "tokenLimit": 1,
+            "costLimit": "100.00000000",
+            "concurrencyLimit": 1,
+            "rowVersion": 1,
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getAdminAudits",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 85
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/admin/audits",
+          "pathTemplate": "/api/v1/admin/audits",
+          "operationId": "getAdminAudits",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page",
+            "from": "2026-12-01T00:00:00Z",
+            "to": "2026-12-04T00:00:00Z",
+            "action": "DOCUMENT_PUBLISH",
+            "actorMemberId": "9001",
+            "resourceType": "synthetic-value",
+            "outcome": "SUCCEEDED"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "auditId": "9001",
+                "actorType": "MEMBER",
+                "actorMemberId": null,
+                "action": "DOCUMENT_PUBLISH",
+                "resourceType": "synthetic-value",
+                "resourceId": null,
+                "outcome": "SUCCEEDED",
+                "occurredAt": "2026-12-04T10:00:00Z"
+              }
+            ],
+            "nextCursor": null
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/admin/audits",
+          "pathTemplate": "/api/v1/admin/audits",
+          "operationId": "getAdminAudits",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "cursor": "cursor-next-page",
+            "from": "2026-12-01T00:00:00Z",
+            "to": "2026-12-04T00:00:00Z",
+            "action": "DOCUMENT_PUBLISH",
+            "actorMemberId": "9001",
+            "resourceType": "synthetic-value",
+            "outcome": "SUCCEEDED",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getAdminUsage",
+      "source": {
+        "file": "04-接口与契约/01-业务API与SSE协议.md",
+        "line": 86
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/admin/usage",
+          "pathTemplate": "/api/v1/admin/usage",
+          "operationId": "getAdminUsage",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "from": "2026-12-01T00:00:00Z",
+            "to": "2026-12-04T00:00:00Z",
+            "modelProfileId": "3001",
+            "purpose": "CHAT"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "date": "2026-12-04",
+                "modelProfileId": "3001",
+                "purpose": "CHAT",
+                "inputTokens": 120,
+                "outputTokens": 18,
+                "knownCost": "100.00000000",
+                "reservedUnknownCost": "100.00000000",
+                "unknownCallCount": 1,
+                "currency": "USD"
+              }
+            ]
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/admin/usage",
+          "pathTemplate": "/api/v1/admin/usage",
+          "operationId": "getAdminUsage",
+          "headers": {
+            "X-Tenant-Id": "42"
+          },
+          "query": {
+            "from": "2026-12-01T00:00:00Z",
+            "to": "2026-12-04T00:00:00Z",
+            "modelProfileId": "3001",
+            "purpose": "CHAT",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "findTurnByKey",
+      "source": {
+        "file": "04-接口与契约/03-关键契约与兼容规则.md",
+        "line": 30
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/chat/sessions/7001/turns/by-idempotency-key",
+          "pathTemplate": "/api/v1/chat/sessions/{sessionId}/turns/by-idempotency-key",
+          "operationId": "findTurnByKey",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "Idempotency-Key": "idem.synthetic.0001"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "turnId": "9001",
+            "sessionId": "9001",
+            "status": "CREATED",
+            "messageId": null,
+            "content": null,
+            "contentStatus": null,
+            "persisted": true
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/chat/sessions/000/turns/by-idempotency-key",
+          "pathTemplate": "/api/v1/chat/sessions/{sessionId}/turns/by-idempotency-key",
+          "operationId": "findTurnByKey",
+          "headers": {
+            "X-Tenant-Id": "42",
+            "Idempotency-Key": "idem.synthetic.0001"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getDeletion",
+      "source": {
+        "file": "04-接口与契约/03-关键契约与兼容规则.md",
+        "line": 47
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/deletion-requests/9400",
+          "pathTemplate": "/api/v1/deletion-requests/{deleteRequestId}",
+          "operationId": "getDeletion",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "deleteRequestId": "9001",
+            "status": "ACCEPTED",
+            "deadlineAt": "2026-12-04T10:00:00Z",
+            "completedAt": null,
+            "steps": [
+              {
+                "stage": "PARSING",
+                "status": "ACTIVE",
+                "safeErrorCode": null
+              }
+            ]
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/api/v1/deletion-requests/000",
+          "pathTemplate": "/api/v1/deletion-requests/{deleteRequestId}",
+          "operationId": "getDeletion",
+          "headers": {
+            "X-Tenant-Id": "42"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postInternalV1RetrievalSearch",
+      "source": {
+        "file": "04-接口与契约/02-内部API与消息契约.md",
+        "line": 15
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/retrieval/search",
+          "pathTemplate": "/internal/v1/retrieval/search",
+          "operationId": "postInternalV1RetrievalSearch",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "scope": {
+              "tenantId": "1",
+              "kbIds": [
+                "42"
+              ],
+              "turnId": "9101",
+              "authzEpoch": 1,
+              "generation": "gen-v1",
+              "expiresAt": "2026-12-04T10:00:00Z"
+            },
+            "query": "return period",
+            "kbIds": [
+              "42"
+            ],
+            "generation": "gen-v1",
+            "embeddingProfileSignature": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "topK": 40
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "candidates": [
+              {
+                "chunkId": "9001",
+                "manifestId": "9001",
+                "indexBuildId": "9001",
+                "versionId": "9002",
+                "bm25Rank": null,
+                "vectorRank": null,
+                "fusedScore": 1
+              }
+            ],
+            "elapsedMs": 1,
+            "modelCallIds": [
+              "synthetic-value"
+            ]
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/retrieval/search",
+          "pathTemplate": "/internal/v1/retrieval/search",
+          "operationId": "postInternalV1RetrievalSearch",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "scope": {
+              "tenantId": "1",
+              "kbIds": [
+                "42"
+              ],
+              "turnId": "9101",
+              "authzEpoch": 1,
+              "generation": "gen-v1",
+              "expiresAt": "2026-12-04T10:00:00Z"
+            },
+            "query": "return period",
+            "kbIds": [
+              "42"
+            ],
+            "generation": "gen-v1",
+            "embeddingProfileSignature": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "topK": 40,
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postInternalV1GenerationStream",
+      "source": {
+        "file": "04-接口与契约/02-内部API与消息契约.md",
+        "line": 16
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/generation/stream",
+          "pathTemplate": "/internal/v1/generation/stream",
+          "operationId": "postInternalV1GenerationStream",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "scope": {
+              "tenantId": "1",
+              "kbIds": [
+                "42"
+              ],
+              "turnId": "9101",
+              "authzEpoch": 1,
+              "generation": "gen-v1",
+              "expiresAt": "2026-12-04T10:00:00Z"
+            },
+            "question": "What is the return period?",
+            "history": [],
+            "approvedEvidence": [
+              {
+                "evidenceId": "E1",
+                "chunkId": "9201",
+                "content": "Returns are accepted within 30 days.",
+                "contentHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "title": "Returns policy",
+                "versionId": "9002",
+                "location": {
+                  "pageStart": 2,
+                  "pageEnd": 2
+                }
+              }
+            ],
+            "chatProfileSignature": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "promptVersion": "answer-v1",
+            "maxTokens": 512
+          }
+        },
+        "expectedStatus": 200,
+        "streamExample": "contracts/sse/internal-examples.json"
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/generation/stream",
+          "pathTemplate": "/internal/v1/generation/stream",
+          "operationId": "postInternalV1GenerationStream",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "scope": {
+              "tenantId": "1",
+              "kbIds": [
+                "42"
+              ],
+              "turnId": "9101",
+              "authzEpoch": 1,
+              "generation": "gen-v1",
+              "expiresAt": "2026-12-04T10:00:00Z"
+            },
+            "question": "What is the return period?",
+            "history": [],
+            "approvedEvidence": [
+              {
+                "evidenceId": "E1",
+                "chunkId": "9201",
+                "content": "Returns are accepted within 30 days.",
+                "contentHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "title": "Returns policy",
+                "versionId": "9002",
+                "location": {
+                  "pageStart": 2,
+                  "pageEnd": 2
+                }
+              }
+            ],
+            "chatProfileSignature": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "promptVersion": "answer-v1",
+            "maxTokens": 512,
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postInternalV1QueryRewrite",
+      "source": {
+        "file": "04-接口与契约/02-内部API与消息契约.md",
+        "line": 17
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/query/rewrite",
+          "pathTemplate": "/internal/v1/query/rewrite",
+          "operationId": "postInternalV1QueryRewrite",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "scope": {
+              "tenantId": "1",
+              "kbIds": [
+                "42"
+              ],
+              "turnId": "9101",
+              "authzEpoch": 1,
+              "generation": "gen-v1",
+              "expiresAt": "2026-12-04T10:00:00Z"
+            },
+            "question": "What is the return period?",
+            "history": []
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "query": "return period",
+            "reasonCode": "ANSWER_USEFUL",
+            "callId": "call.synthetic-0001"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/query/rewrite",
+          "pathTemplate": "/internal/v1/query/rewrite",
+          "operationId": "postInternalV1QueryRewrite",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "scope": {
+              "tenantId": "1",
+              "kbIds": [
+                "42"
+              ],
+              "turnId": "9101",
+              "authzEpoch": 1,
+              "generation": "gen-v1",
+              "expiresAt": "2026-12-04T10:00:00Z"
+            },
+            "question": "What is the return period?",
+            "history": [],
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postInternalV1Rerank",
+      "source": {
+        "file": "04-接口与契约/02-内部API与消息契约.md",
+        "line": 18
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/rerank",
+          "pathTemplate": "/internal/v1/rerank",
+          "operationId": "postInternalV1Rerank",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "scope": {
+              "tenantId": "1",
+              "kbIds": [
+                "42"
+              ],
+              "turnId": "9101",
+              "authzEpoch": 1,
+              "generation": "gen-v1",
+              "expiresAt": "2026-12-04T10:00:00Z"
+            },
+            "query": "return period",
+            "approvedEvidence": [
+              {
+                "evidenceId": "E1",
+                "chunkId": "9201",
+                "content": "Returns are accepted within 30 days.",
+                "contentHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "title": "Returns policy",
+                "versionId": "9002",
+                "location": {
+                  "pageStart": 2,
+                  "pageEnd": 2
+                }
+              }
+            ]
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "items": [
+              {
+                "evidenceId": "synthetic-value",
+                "score": 1
+              }
+            ],
+            "callId": "call.synthetic-0001"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/rerank",
+          "pathTemplate": "/internal/v1/rerank",
+          "operationId": "postInternalV1Rerank",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "scope": {
+              "tenantId": "1",
+              "kbIds": [
+                "42"
+              ],
+              "turnId": "9101",
+              "authzEpoch": 1,
+              "generation": "gen-v1",
+              "expiresAt": "2026-12-04T10:00:00Z"
+            },
+            "query": "return period",
+            "approvedEvidence": [
+              {
+                "evidenceId": "E1",
+                "chunkId": "9201",
+                "content": "Returns are accepted within 30 days.",
+                "contentHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "title": "Returns policy",
+                "versionId": "9002",
+                "location": {
+                  "pageStart": 2,
+                  "pageEnd": 2
+                }
+              }
+            ],
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postInternalV1TurnsByTurnIdCancel",
+      "source": {
+        "file": "04-接口与契约/02-内部API与消息契约.md",
+        "line": 19
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/turns/9101/cancel",
+          "pathTemplate": "/internal/v1/turns/{turnId}/cancel",
+          "operationId": "postInternalV1TurnsByTurnIdCancel",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "scope": {
+              "tenantId": "1",
+              "kbIds": [
+                "42"
+              ],
+              "turnId": "9101",
+              "authzEpoch": 1,
+              "generation": "gen-v1",
+              "expiresAt": "2026-12-04T10:00:00Z"
+            },
+            "reason": "USER_REQUEST"
+          }
+        },
+        "expectedStatus": 202,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "accepted": false
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/turns/9101/cancel",
+          "pathTemplate": "/internal/v1/turns/{turnId}/cancel",
+          "operationId": "postInternalV1TurnsByTurnIdCancel",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "scope": {
+              "tenantId": "1",
+              "kbIds": [
+                "42"
+              ],
+              "turnId": "9101",
+              "authzEpoch": 1,
+              "generation": "gen-v1",
+              "expiresAt": "2026-12-04T10:00:00Z"
+            },
+            "reason": "USER_REQUEST",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getHealthLive",
+      "source": {
+        "file": "04-接口与契约/02-内部API与消息契约.md",
+        "line": 20
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/health/live",
+          "pathTemplate": "/health/live",
+          "operationId": "getHealthLive",
+          "headers": {}
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "status": "UP"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/health/live",
+          "pathTemplate": "/health/live",
+          "operationId": "getHealthLive",
+          "headers": {},
+          "query": {
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getHealthReady",
+      "source": {
+        "file": "04-接口与契约/02-内部API与消息契约.md",
+        "line": 21
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/health/ready",
+          "pathTemplate": "/health/ready",
+          "operationId": "getHealthReady",
+          "headers": {}
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "status": "UP"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/health/ready",
+          "pathTemplate": "/health/ready",
+          "operationId": "getHealthReady",
+          "headers": {},
+          "query": {
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postInternalV1IngestJobsByJobIdClaim",
+      "source": {
+        "file": "04-接口与契约/02-内部API与消息契约.md",
+        "line": 31
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/ingest-jobs/9001/claim",
+          "pathTemplate": "/internal/v1/ingest-jobs/{jobId}/claim",
+          "operationId": "postInternalV1IngestJobsByJobIdClaim",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "attempt": 1,
+            "fencingToken": 7,
+            "workerId": "worker-fixture-1"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "jobId": "9001",
+            "disposition": "CLAIMED",
+            "messageDisposition": "ACK_AFTER_RESULT_CONFIRM",
+            "attempt": 1,
+            "fencingToken": 7,
+            "leaseExpiresAt": "2026-12-04T10:00:00Z",
+            "cancelRequested": false,
+            "terminalStatus": null,
+            "work": {
+              "jobType": "INGEST",
+              "tenantId": "9001",
+              "kbId": "42",
+              "documentId": "9001",
+              "versionId": "9002",
+              "manifestId": null,
+              "source": {
+                "url": "https://kb.example.invalid/synthetic",
+                "expiresAt": "2026-12-04T10:00:00Z",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "artifactsWriteScope": "synthetic-value",
+              "parserSignature": "synthetic-value",
+              "chunkSignature": "synthetic-value",
+              "indexBuildAllocations": [
+                {
+                  "generation": "gen-v1",
+                  "indexBuildId": "9001",
+                  "embeddingSignature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "dimension": 1
+                }
+              ]
+            }
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/ingest-jobs/9001/claim",
+          "pathTemplate": "/internal/v1/ingest-jobs/{jobId}/claim",
+          "operationId": "postInternalV1IngestJobsByJobIdClaim",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "attempt": 1,
+            "fencingToken": 7,
+            "workerId": "worker-fixture-1",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postInternalV1IngestJobsByJobIdHeartbeat",
+      "source": {
+        "file": "04-接口与契约/02-内部API与消息契约.md",
+        "line": 32
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/ingest-jobs/9001/heartbeat",
+          "pathTemplate": "/internal/v1/ingest-jobs/{jobId}/heartbeat",
+          "operationId": "postInternalV1IngestJobsByJobIdHeartbeat",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "attempt": 1,
+            "fencingToken": 7,
+            "workerId": "worker-fixture-1",
+            "stage": "PARSING",
+            "progress": 25
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "jobId": "9001",
+            "attempt": 1,
+            "fencingToken": 7,
+            "leaseExpiresAt": "2026-12-04T10:00:00Z",
+            "cancelRequested": false,
+            "stage": "PARSING"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/ingest-jobs/9001/heartbeat",
+          "pathTemplate": "/internal/v1/ingest-jobs/{jobId}/heartbeat",
+          "operationId": "postInternalV1IngestJobsByJobIdHeartbeat",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "attempt": 1,
+            "fencingToken": 7,
+            "workerId": "worker-fixture-1",
+            "stage": "PARSING",
+            "progress": 25,
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "postInternalV1IngestJobsByJobIdChunkIdAllocation",
+      "source": {
+        "file": "04-接口与契约/02-内部API与消息契约.md",
+        "line": 33
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/ingest-jobs/9001/chunk-id-allocation",
+          "pathTemplate": "/internal/v1/ingest-jobs/{jobId}/chunk-id-allocation",
+          "operationId": "postInternalV1IngestJobsByJobIdChunkIdAllocation",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "attempt": 1,
+            "fencingToken": 7,
+            "chunkCount": 2
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "jobId": "9001",
+            "attempt": 1,
+            "fencingToken": 7,
+            "chunkIds": [
+              "9001"
+            ]
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/ingest-jobs/9001/chunk-id-allocation",
+          "pathTemplate": "/internal/v1/ingest-jobs/{jobId}/chunk-id-allocation",
+          "operationId": "postInternalV1IngestJobsByJobIdChunkIdAllocation",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "attempt": 1,
+            "fencingToken": 7,
+            "chunkCount": 2,
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "reserveModelCall",
+      "source": {
+        "file": "04-接口与契约/02-内部API与消息契约.md",
+        "line": 34
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/model-calls/reservations",
+          "pathTemplate": "/internal/v1/model-calls/reservations",
+          "operationId": "reserveModelCall",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "callId": "call.synthetic-0001",
+            "purpose": "CHAT",
+            "modelProfileId": "3001",
+            "profileRevision": 1,
+            "modelSignature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "estimatedInputTokens": 120,
+            "maxOutputTokens": 512,
+            "turnId": "9001"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "callId": "call.synthetic-0001",
+            "reservationState": "RESERVED",
+            "maxOutputTokens": 512,
+            "expiresAt": "2026-12-04T10:00:00Z"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/model-calls/reservations",
+          "pathTemplate": "/internal/v1/model-calls/reservations",
+          "operationId": "reserveModelCall",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "callId": "call.synthetic-0001",
+            "purpose": "CHAT",
+            "modelProfileId": "3001",
+            "profileRevision": 1,
+            "modelSignature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "estimatedInputTokens": 120,
+            "maxOutputTokens": 512,
+            "turnId": "9001",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "settleModelCall",
+      "source": {
+        "file": "04-接口与契约/02-内部API与消息契约.md",
+        "line": 35
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/model-calls/call.synthetic-0001/settle",
+          "pathTemplate": "/internal/v1/model-calls/{callId}/settle",
+          "operationId": "settleModelCall",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "usageHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "providerRequestId": "provider.synthetic",
+            "usageStatus": "ACTUAL",
+            "inputTokens": 120,
+            "outputTokens": 18,
+            "profileRevision": 1,
+            "modelSignature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "callId": "call.synthetic-0001",
+            "reservationState": "UNKNOWN",
+            "cost": null,
+            "currency": "USD"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/model-calls/call.synthetic-0001/settle",
+          "pathTemplate": "/internal/v1/model-calls/{callId}/settle",
+          "operationId": "settleModelCall",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "usageHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "providerRequestId": "provider.synthetic",
+            "usageStatus": "ACTUAL",
+            "inputTokens": 120,
+            "outputTokens": 18,
+            "profileRevision": 1,
+            "modelSignature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "dispatchModelCall",
+      "source": {
+        "file": "04-接口与契约/03-关键契约与兼容规则.md",
+        "line": 39
+      },
+      "positive": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/model-calls/call.synthetic-0001/dispatch",
+          "pathTemplate": "/internal/v1/model-calls/{callId}/dispatch",
+          "operationId": "dispatchModelCall",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "profileRevision": 1,
+            "modelSignature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "callId": "call.synthetic-0001",
+            "dispatchAllowed": false,
+            "reservationState": "IN_FLIGHT"
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "POST",
+          "path": "/internal/v1/model-calls/call.synthetic-0001/dispatch",
+          "pathTemplate": "/internal/v1/model-calls/{callId}/dispatch",
+          "operationId": "dispatchModelCall",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          },
+          "body": {
+            "profileRevision": 1,
+            "modelSignature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "unexpectedField": "rejected"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    },
+    {
+      "operationId": "getInternalV1ModelCallsByCallId",
+      "source": {
+        "file": "11-AI协作实施指南/07-实施前缺口与推荐决策.md",
+        "line": 8
+      },
+      "positive": {
+        "request": {
+          "method": "GET",
+          "path": "/internal/v1/model-calls/call.synthetic-0001",
+          "pathTemplate": "/internal/v1/model-calls/{callId}",
+          "operationId": "getInternalV1ModelCallsByCallId",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          }
+        },
+        "expectedStatus": 200,
+        "expectedResponse": {
+          "code": "OK",
+          "message": "synthetic-value",
+          "data": {
+            "callId": "call.synthetic-0001",
+            "reservationState": "RESERVED",
+            "dispatchAllowed": false,
+            "providerRequestId": "provider.synthetic",
+            "usageStatus": "ACTUAL",
+            "inputTokens": 120,
+            "outputTokens": 18,
+            "cost": null,
+            "currency": "USD",
+            "reconciliationRequired": false
+          },
+          "requestId": "synthetic-value",
+          "timestamp": "2026-12-04T10:00:00Z"
+        }
+      },
+      "negative": {
+        "request": {
+          "method": "GET",
+          "path": "/internal/v1/model-calls/000",
+          "pathTemplate": "/internal/v1/model-calls/{callId}",
+          "operationId": "getInternalV1ModelCallsByCallId",
+          "headers": {
+            "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+            "X-Request-Id": "req.synthetic"
+          }
+        },
+        "expectedStatus": 400,
+        "expectedCode": "VALIDATION_ERROR",
+        "reason": "Malformed canonical ID, missing required DTO field, invalid field, or rejected unknown input."
+      }
+    }
+  ]
+}

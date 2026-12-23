@@ -1,0 +1,150 @@
+{
+  "manifestPositive": {
+    "schemaVersion": 1,
+    "tenantId": "1",
+    "kbId": "42",
+    "documentId": "9002",
+    "versionId": "9003",
+    "jobId": "9001",
+    "attempt": 1,
+    "fencingToken": 7,
+    "manifestId": "9300",
+    "sourceSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "parserSignature": "parser-v1",
+    "chunkSignature": "chunk-v1",
+    "contentSignature": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "chunkCount": 1,
+    "chunkFiles": [
+      {
+        "objectKey": "artifacts/1/9003/9300/chunks/part-000.ndjson",
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "chunkCount": 1
+      }
+    ],
+    "normalizedTextSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "createdAt": "2026-12-04T10:00:00Z",
+    "processingStats": {
+      "sourceBytes": 2048,
+      "normalizedCharacters": 36,
+      "pageCount": 2,
+      "warnings": []
+    },
+    "indexBuilds": [
+      {
+        "generation": "gen-v1",
+        "indexBuildId": "9301",
+        "embeddingSignature": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "dimension": 1536
+      }
+    ]
+  },
+  "manifestNegative": {
+    "schemaVersion": 1,
+    "tenantId": "1",
+    "kbId": "42",
+    "documentId": "9002",
+    "versionId": "9003",
+    "jobId": "9001",
+    "attempt": 1,
+    "fencingToken": 0,
+    "manifestId": "9300",
+    "sourceSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "parserSignature": "parser-v1",
+    "chunkSignature": "chunk-v1",
+    "contentSignature": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "chunkCount": 1,
+    "chunkFiles": [
+      {
+        "objectKey": "artifacts/1/9003/9300/chunks/part-000.ndjson",
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "chunkCount": 1
+      }
+    ],
+    "normalizedTextSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "createdAt": "2026-12-04T10:00:00Z",
+    "processingStats": {
+      "sourceBytes": 2048,
+      "normalizedCharacters": 36,
+      "pageCount": 2,
+      "warnings": []
+    },
+    "indexBuilds": [
+      {
+        "generation": "gen-v1",
+        "indexBuildId": "9301",
+        "embeddingSignature": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "dimension": 1536
+      }
+    ]
+  },
+  "chunkPositive": {
+    "schemaVersion": 1,
+    "tenantId": "1",
+    "kbId": "42",
+    "documentId": "9002",
+    "versionId": "9003",
+    "manifestId": "9300",
+    "chunkId": "9302",
+    "chunkOrdinal": 0,
+    "content": "Returns are accepted within 30 days.",
+    "contentSha256": "4b64c0e733eb3cc480db9fc8aeee1dada897693e75cc3c14bf45579094736486",
+    "tokenCount": 8,
+    "charStart": 0,
+    "charEnd": 36,
+    "pageStart": 2,
+    "pageEnd": 2,
+    "headingPath": "Returns > Eligibility",
+    "blockType": "PARAGRAPH",
+    "anchor": {
+      "schemaVersion": 1,
+      "kind": "PDF_PAGE",
+      "startChar": 0,
+      "endChar": 36,
+      "pageStart": 2,
+      "pageEnd": 2,
+      "headingPath": [
+        "Returns",
+        "Eligibility"
+      ],
+      "blockType": "PARAGRAPH",
+      "tableRowStart": null,
+      "tableRowEnd": null
+    },
+    "sourceQuality": "NORMAL"
+  },
+  "chunkNegative": {
+    "schemaVersion": 1,
+    "tenantId": "1",
+    "kbId": "42",
+    "documentId": "9002",
+    "versionId": "9003",
+    "manifestId": "9300",
+    "chunkId": "9302",
+    "chunkOrdinal": 2000,
+    "content": "Returns are accepted within 30 days.",
+    "contentSha256": "4b64c0e733eb3cc480db9fc8aeee1dada897693e75cc3c14bf45579094736486",
+    "tokenCount": 8,
+    "charStart": 0,
+    "charEnd": 36,
+    "pageStart": 2,
+    "pageEnd": 2,
+    "headingPath": "Returns > Eligibility",
+    "blockType": "PARAGRAPH",
+    "anchor": {
+      "schemaVersion": 1,
+      "kind": "PDF_PAGE",
+      "startChar": 0,
+      "endChar": 36,
+      "pageStart": 2,
+      "pageEnd": 2,
+      "headingPath": [
+        "Returns",
+        "Eligibility"
+      ],
+      "blockType": "PARAGRAPH",
+      "tableRowStart": null,
+      "tableRowEnd": null
+    },
+    "sourceQuality": "NORMAL"
+  }
+}

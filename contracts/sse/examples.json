@@ -1,0 +1,76 @@
+{
+  "positive": [
+    {
+      "event": "meta",
+      "data": {
+        "turnId": "9101",
+        "sessionId": "7001",
+        "requestId": "req.synthetic",
+        "startedAt": "2026-12-04T10:00:00Z"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "RETRIEVING",
+        "message": "Searching approved knowledge"
+      }
+    },
+    {
+      "event": "answer_delta",
+      "data": {
+        "seq": 1,
+        "text": "Returns are accepted within 30 days."
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "citationNo": 1,
+        "title": "Returns policy",
+        "location": "PDF page 2",
+        "citationEndpoint": "/api/v1/chat/messages/9200/citations/1"
+      }
+    },
+    {
+      "event": "refusal",
+      "data": {
+        "reasonCode": "NO_RELEVANT_EVIDENCE",
+        "text": "No matching published source was found.",
+        "suggestedQuestions": []
+      }
+    },
+    {
+      "event": "error",
+      "data": {
+        "code": "MODEL_TIMEOUT",
+        "safeMessage": "The answer could not be completed.",
+        "retryable": false,
+        "persisted": false,
+        "turnId": "9101"
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "turnId": "9101",
+        "status": "COMPLETED",
+        "messageId": "9200",
+        "citationCount": 1,
+        "persisted": true
+      }
+    }
+  ],
+  "negative": [
+    {
+      "event": "done",
+      "data": {
+        "turnId": "9101",
+        "status": "COMPLETED",
+        "messageId": "9200",
+        "citationCount": 1,
+        "persisted": false
+      }
+    }
+  ]
+}

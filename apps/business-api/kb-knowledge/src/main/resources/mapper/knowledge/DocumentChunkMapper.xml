@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.DocumentChunkMapper">
+  <resultMap id="entity" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.entity.DocumentChunkEntity">
+    <id property="id" column="id" />
+    <result property="tenantId" column="tenant_id" />
+    <result property="kbId" column="kb_id" />
+    <result property="documentId" column="document_id" />
+    <result property="versionId" column="version_id" />
+    <result property="manifestId" column="manifest_id" />
+    <result property="chunkOrdinal" column="chunk_ordinal" />
+    <result property="content" column="content" />
+    <result property="contentSha256" column="content_sha256" />
+    <result property="tokenCount" column="token_count" />
+    <result property="charStart" column="char_start" />
+    <result property="charEnd" column="char_end" />
+    <result property="pageStart" column="page_start" />
+    <result property="pageEnd" column="page_end" />
+    <result property="headingPath" column="heading_path" />
+    <result property="blockType" column="block_type" />
+    <result property="anchorJson" column="anchor_json" />
+    <result property="sourceQuality" column="source_quality" />
+    <result property="createdAt" column="created_at" />
+    <result property="documentTitle" column="document_title" />
+    <result property="indexBuildId" column="index_build_id" />
+  </resultMap>
+  <insert id="insertBatch">
+    INSERT INTO document_chunks (id, kb_id, document_id, version_id, manifest_id, chunk_ordinal,
+      content, content_sha256, token_count, char_start, char_end, page_start, page_end, heading_path,
+      block_type, anchor_json, source_quality) VALUES
+    <foreach collection="entities" item="e" separator=",">
+      (#{e.id}, #{e.kbId}, #{e.documentId}, #{e.versionId}, #{e.manifestId}, #{e.chunkOrdinal},
+       #{e.content}, #{e.contentSha256}, #{e.tokenCount}, #{e.charStart}, #{e.charEnd}, #{e.pageStart},
+       #{e.pageEnd}, #{e.headingPath}, #{e.blockType}, #{e.anchorJson}, #{e.sourceQuality})
+    </foreach>
+  </insert>
+  <select id="count" resultType="int">SELECT COUNT(*) FROM document_chunks WHERE tenant_id = #{tenantId} AND manifest_id = #{manifestId}</select>
+  <select id="degraded" resultType="int">
+    SELECT COUNT(*) FROM document_chunks WHERE tenant_id = #{tenantId} AND manifest_id = #{manifestId} AND source_quality &lt;> 'NORMAL'
+  </select>
+  <select id="upper" resultMap="entity">
+    SELECT * FROM document_chunks WHERE tenant_id = #{tenantId} AND manifest_id = #{manifestId}
+    ORDER BY created_at DESC, id DESC LIMIT 1
+  </select>
+  <select id="list" resultMap="entity">
+    SELECT * FROM document_chunks WHERE tenant_id = #{tenantId} AND manifest_id = #{manifestId}
+    <if test="afterCreatedAt != null">
+      AND (created_at &lt; #{afterCreatedAt} OR (created_at = #{afterCreatedAt} AND id &lt; #{afterId}))
+    </if>
+    AND (created_at &lt; #{upperCreatedAt} OR (created_at = #{upperCreatedAt} AND id &lt;= #{upperId}))
+    ORDER BY created_at DESC, id DESC LIMIT #{limit}
+  </select>
+</mapper>

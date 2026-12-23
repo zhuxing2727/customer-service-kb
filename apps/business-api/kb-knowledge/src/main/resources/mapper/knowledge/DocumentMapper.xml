@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.DocumentMapper">
+  <resultMap id="entity" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.entity.DocumentEntity">
+    <id property="id" column="id" />
+    <result property="tenantId" column="tenant_id" />
+    <result property="kbId" column="kb_id" />
+    <result property="title" column="title" />
+    <result property="state" column="state" />
+    <result property="publishedVersionId" column="published_version_id" />
+    <result property="rowVersion" column="row_version" />
+    <result property="nextVersionNo" column="next_version_no" />
+    <result property="createdAt" column="created_at" />
+  </resultMap>
+  <resultMap id="tenant" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.DocumentMapper$TenantRow">
+    <constructor>
+      <arg column="retrieval_generation" javaType="java.lang.String" />
+      <arg column="target_generation" javaType="java.lang.String" />
+      <arg column="authz_epoch" javaType="_long" />
+      <arg column="content_epoch" javaType="_long" />
+      <arg column="frozen" javaType="_boolean" />
+      <arg column="status" javaType="java.lang.String" />
+    </constructor>
+  </resultMap>
+  <sql id="tenantState">
+    SELECT t.retrieval_generation, t.target_generation, t.authz_epoch, t.content_epoch, t.status,
+      EXISTS(SELECT 1 FROM embedding_migrations em WHERE em.tenant_id = #{tenantId} AND em.status = 'FROZEN') AS frozen
+    FROM tenants t WHERE t.id = #{tenantId}
+  </sql>
+  <select id="tenant" resultMap="tenant"><include refid="tenantState" /></select>
+  <select id="lockTenant" resultMap="tenant"><include refid="tenantState" /> FOR UPDATE</select>
+  <select id="lockKnowledgeBase" resultType="java.lang.Integer">
+    SELECT 1 FROM knowledge_bases WHERE tenant_id = #{tenantId} AND id = #{kbId} AND status = 'ACTIVE' FOR UPDATE
+  </select>
+  <select id="activeMember" resultType="int">
+    SELECT COUNT(*) FROM tenant_members WHERE tenant_id = #{tenantId} AND id = #{memberId} AND status = 'ACTIVE'
+  </select>
+  <select id="find" resultMap="entity">SELECT * FROM documents WHERE tenant_id = #{tenantId} AND id = #{documentId}</select>
+  <select id="lock" resultMap="entity">SELECT * FROM documents WHERE tenant_id = #{tenantId} AND id = #{documentId} FOR UPDATE</select>
+  <insert id="insertDocument">
+    INSERT INTO documents (id, kb_id, title, state, row_version, next_version_no, created_by, updated_by)
+    VALUES (#{entity.id}, #{entity.kbId}, #{entity.title}, 'DRAFT', 1, 1, #{memberId}, #{memberId})
+  </insert>
+  <update id="advanceVersion">
+    UPDATE documents SET next_version_no = next_version_no + 1, row_version = row_version + 1,
+      updated_by = #{memberId}, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND id = #{documentId} AND row_version = #{expectedVersion}
+      AND state IN ('DRAFT','ACTIVE')
+  </update>
+  <update id="change">
+    UPDATE documents SET title = #{title}, state = #{state}, row_version = row_version + 1,
+      updated_by = #{memberId}, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND id = #{documentId} AND row_version = #{expectedVersion}
+      AND state IN ('DRAFT','ACTIVE','ARCHIVED')
+  </update>
+  <update id="publish">
+    UPDATE documents SET published_version_id = #{versionId}, state = 'ACTIVE', row_version = row_version + 1,
+      updated_by = #{memberId}, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND id = #{documentId} AND row_version = #{expectedVersion}
+      AND state IN ('DRAFT','ACTIVE','ARCHIVED')
+  </update>
+  <update id="bumpEpochs">
+    UPDATE tenants SET content_epoch = content_epoch + 1, authz_epoch = authz_epoch + 1,
+      row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE id = #{tenantId}
+  </update>
+  <sql id="visibleDocuments">
+    tenant_id = #{tenantId} AND kb_id = #{kbId} AND state IN ('DRAFT','ACTIVE','ARCHIVED')
+    <if test="!drafts">AND state = 'ACTIVE' AND published_version_id IS NOT NULL</if>
+    <if test="status != null">AND state = #{status}</if>
+    <if test="keyword != null">AND LOCATE(#{keyword}, title) > 0</if>
+  </sql>
+  <select id="upper" resultMap="entity">
+    SELECT * FROM documents WHERE <include refid="visibleDocuments" /> ORDER BY created_at DESC, id DESC LIMIT 1
+  </select>
+  <select id="list" resultMap="entity">
+    SELECT * FROM documents WHERE <include refid="visibleDocuments" />
+    <if test="afterCreatedAt != null">
+      AND (created_at &lt; #{afterCreatedAt} OR (created_at = #{afterCreatedAt} AND id &lt; #{afterId}))
+    </if>
+    AND (created_at &lt; #{upperCreatedAt} OR (created_at = #{upperCreatedAt} AND id &lt;= #{upperId}))
+    ORDER BY created_at DESC, id DESC LIMIT #{limit}
+  </select>
+</mapper>

@@ -1,0 +1,405 @@
+# Local-only, self-contained deployment. See README.md before changing credentials or model configuration.
+name: cskb-portfolio
+x-ai-environment: &ai-environment
+  APP_ENV: local
+  CSKB_SERVICE_JWT_SECRET: ${SERVICE_JWT_SECRET:-local-service-token-change-before-sharing-2026}
+  JAVA_CONTROL_URL: http://business-api:8080
+  OPENSEARCH_URL: http://opensearch:9200
+  MODEL_PROFILES_FILE: /config/models.json
+  SEARCH_GENERATIONS_FILE: /config/generations.json
+  ALLOW_SYNTHETIC_MODELS: 'true'
+  ALLOW_LOCAL_MODEL_TRANSPORT: 'true'
+  MODEL_MODE: ${MODEL_MODE:-demo}
+  MODEL_API_KEY: ${MODEL_API_KEY:-}
+  MODEL_BASE_URL: ${MODEL_BASE_URL:-https://api.openai.com/v1}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+  EMBEDDING_DIMENSION: ${EMBEDDING_DIMENSION:-1536}
+  CHAT_MODEL: ${CHAT_MODEL:-gpt-4o-mini}
+  RABBITMQ_URL: amqp://cskb:${RABBITMQ_PASSWORD:-local-rabbitmq-2026}@rabbitmq:5672/cskb
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: '5672'
+  RABBITMQ_USERNAME: cskb
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-local-rabbitmq-2026}
+  RABBITMQ_VHOST: cskb
+  RABBITMQ_TLS: 'false'
+  S3_ENDPOINT_URL: http://s3:9000
+  S3_BUCKET: cskb-local
+  S3_REGION: us-east-1
+  S3_ACCESS_KEY_ID: cskb_local
+  S3_SECRET_ACCESS_KEY: ${S3_PASSWORD:-local-object-storage-2026}
+  AWS_ACCESS_KEY_ID: cskb_local
+  AWS_SECRET_ACCESS_KEY: ${S3_PASSWORD:-local-object-storage-2026}
+  AWS_REGION: us-east-1
+  OBJECT_STORAGE_ALLOWED_ORIGINS: http://s3:9000
+  DELETION_LEDGER_TOKEN: ${LEDGER_TOKEN:-local-deletion-ledger-change-before-sharing-2026}
+x-java-environment: &java-environment
+  APP_ENV: local
+  ALLOW_LOCAL_AI_HTTP: 'true'
+  CSKB_SERVICE_JWT_SECRET: ${SERVICE_JWT_SECRET:-local-service-token-change-before-sharing-2026}
+  JAVA_CONTROL_URL: http://business-api:8080
+  OPENSEARCH_URL: http://opensearch:9200
+  MODEL_PROFILES_FILE: /config/models.json
+  SEARCH_GENERATIONS_FILE: /config/generations.json
+  ALLOW_SYNTHETIC_MODELS: 'true'
+  ALLOW_LOCAL_MODEL_TRANSPORT: 'true'
+  MODEL_MODE: ${MODEL_MODE:-demo}
+  MODEL_API_KEY: ${MODEL_API_KEY:-}
+  MODEL_BASE_URL: ${MODEL_BASE_URL:-https://api.openai.com/v1}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+  EMBEDDING_DIMENSION: ${EMBEDDING_DIMENSION:-1536}
+  CHAT_MODEL: ${CHAT_MODEL:-gpt-4o-mini}
+  RABBITMQ_URL: amqp://cskb:${RABBITMQ_PASSWORD:-local-rabbitmq-2026}@rabbitmq:5672/cskb
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: '5672'
+  RABBITMQ_USERNAME: cskb
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-local-rabbitmq-2026}
+  RABBITMQ_VHOST: cskb
+  RABBITMQ_TLS: 'false'
+  S3_ENDPOINT_URL: http://s3:9000
+  S3_BUCKET: cskb-local
+  S3_REGION: us-east-1
+  S3_ACCESS_KEY_ID: cskb_local
+  S3_SECRET_ACCESS_KEY: ${S3_PASSWORD:-local-object-storage-2026}
+  AWS_ACCESS_KEY_ID: cskb_local
+  AWS_SECRET_ACCESS_KEY: ${S3_PASSWORD:-local-object-storage-2026}
+  AWS_REGION: us-east-1
+  OBJECT_STORAGE_ALLOWED_ORIGINS: http://s3:9000
+  DELETION_LEDGER_TOKEN: ${LEDGER_TOKEN:-local-deletion-ledger-change-before-sharing-2026}
+  CSKB_DB_ENABLED: 'true'
+  CSKB_AUTH_ENABLED: 'true'
+  CSKB_BACKEND_ENABLED: 'true'
+  CSKB_INTERNAL_ENABLED: 'true'
+  CSKB_DB_URL: jdbc:mysql://mysql:3306/cskb_local?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&serverTimezone=UTC
+  CSKB_DB_USER: cskb
+  CSKB_DB_PASSWORD: ${MYSQL_PASSWORD:-local-mysql-2026}
+  SERVER_ADDRESS: 0.0.0.0
+  SERVER_PORT: '8080'
+  CSKB_PUBLIC_ORIGIN: http://127.0.0.1:${WEB_PORT:-18080}
+  S3_PUBLIC_ENDPOINT_URL: http://127.0.0.1:${WEB_PORT:-18080}
+  REDIS_HOST: redis
+  REDIS_PORT: '6379'
+  REDIS_USERNAME: default
+  REDIS_PASSWORD: ${REDIS_PASSWORD:-local-redis-2026}
+  REDIS_TLS: 'false'
+  S3_PROMOTION_ACCESS_KEY_ID: cskb_local
+  S3_PROMOTION_SECRET_ACCESS_KEY: ${S3_PASSWORD:-local-object-storage-2026}
+  S3_DELETION_ACCESS_KEY_ID: cskb_local
+  S3_DELETION_SECRET_ACCESS_KEY: ${S3_PASSWORD:-local-object-storage-2026}
+  DELETION_LEDGER_URL: http://deletion-ledger:8002
+  SEARCH_USERNAME: local
+  SEARCH_ADMIN_PASSWORD: unused-local
+  CSKB_AI_BASE_URL: http://ai-api:8001
+  ID_NODE: '0'
+  ID_NODE_LOCK_DIR: /data/id-leases
+  DEMO_LOGIN: ${DEMO_LOGIN:-admin}
+  DEMO_PASSWORD: ${DEMO_PASSWORD:-LocalDemo123!}
+  CSKB_METRICS_TOKEN: ${METRICS_TOKEN:-local-metrics-change-before-sharing-2026}
+x-ai-build: &ai-build
+  context: .
+  dockerfile: apps/ai-service/Dockerfile
+  args:
+    PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.12-slim}
+    PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+x-java-build: &java-build
+  context: .
+  dockerfile: apps/business-api/Dockerfile
+  args:
+    MAVEN_IMAGE: ${MAVEN_IMAGE:-maven:3.9.16-eclipse-temurin-21}
+    JAVA_IMAGE: ${JAVA_IMAGE:-eclipse-temurin:21-jre-jammy}
+services:
+  mysql:
+    image: ${MYSQL_IMAGE:-mysql:8.0.46}
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-mysql-root-2026}
+      MYSQL_DATABASE: cskb_local
+      MYSQL_USER: cskb
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-local-mysql-2026}
+      TZ: UTC
+    volumes:
+    - mysql-data:/var/lib/mysql
+    command:
+    - --innodb-buffer-pool-size=134217728
+    - --max-connections=80
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - MYSQL_PWD="$$MYSQL_PASSWORD" mysql -ucskb -Nse "SELECT 1" cskb_local | grep -qx 1
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 40s
+    restart: unless-stopped
+  redis:
+    image: ${REDIS_IMAGE:-redis:8.4.0}
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-local-redis-2026}
+    command:
+    - sh
+    - -c
+    - exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"
+    volumes:
+    - redis-data:/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -qx PONG
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+    restart: unless-stopped
+  rabbitmq:
+    image: ${RABBITMQ_IMAGE:-rabbitmq:4.2.3-management}
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: cskb
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-local-rabbitmq-2026}
+      RABBITMQ_DEFAULT_VHOST: cskb
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: +S 2:2
+    volumes:
+    - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - rabbitmq-diagnostics -q check_running
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 40s
+    restart: unless-stopped
+  s3:
+    image: ${S3_IMAGE:-minio/minio:RELEASE.2025-09-07T16-13-09Z}
+    command:
+    - server
+    - /data
+    - --console-address
+    - :9001
+    environment:
+      MINIO_ROOT_USER: cskb_local
+      MINIO_ROOT_PASSWORD: ${S3_PASSWORD:-local-object-storage-2026}
+      MINIO_KMS_SECRET_KEY: local-key:${S3_KMS_KEY:-Y3NrYi1sb2NhbC1zdG9yYWdlLWtleS0wMDAwMDAwMDA=}
+    volumes:
+    - s3-data:/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fsS http://localhost:9000/minio/health/live
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+    restart: unless-stopped
+  opensearch:
+    image: ${OPENSEARCH_IMAGE:-opensearchproject/opensearch:3.10.1}
+    environment:
+      discovery.type: single-node
+      node.processors: '2'
+      bootstrap.memory_lock: 'true'
+      DISABLE_INSTALL_DEMO_CONFIG: 'true'
+      DISABLE_SECURITY_PLUGIN: 'true'
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+    - search-data:/usr/share/opensearch/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fsS "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=3s"
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 50s
+    restart: unless-stopped
+    mem_limit: 2g
+  infra-init:
+    image: cskb-portfolio-ai:local
+    build: *ai-build
+    user: 0:0
+    environment: *ai-environment
+    volumes:
+    - runtime-config:/config
+    - ledger-data:/ledger
+    command:
+    - python
+    - /deployment/bootstrap.py
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      s3:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    restart: 'no'
+  db-init:
+    image: cskb-portfolio-java:local
+    build: *java-build
+    environment: *java-environment
+    volumes:
+    - runtime-config:/config:ro
+    command:
+    - setup
+    depends_on:
+      mysql:
+        condition: service_healthy
+      infra-init:
+        condition: service_completed_successfully
+    restart: 'no'
+  deletion-ledger:
+    image: cskb-portfolio-ai:local
+    build: *ai-build
+    environment:
+      DELETION_LEDGER_TOKEN: ${LEDGER_TOKEN:-local-deletion-ledger-change-before-sharing-2026}
+    volumes:
+    - ledger-data:/ledger
+    command:
+    - python
+    - -m
+    - uvicorn
+    - ledger:app
+    - --app-dir
+    - /deployment
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8002'
+    depends_on:
+      infra-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - python -c "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+    restart: unless-stopped
+  business-api:
+    image: cskb-portfolio-java:local
+    build: *java-build
+    environment: *java-environment
+    volumes:
+    - runtime-config:/config:ro
+    - java-data:/data
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      deletion-ledger:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fsS http://localhost:8080/actuator/health
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 40s
+    restart: unless-stopped
+  ai-api:
+    image: cskb-portfolio-ai:local
+    build: *ai-build
+    environment: *ai-environment
+    volumes:
+    - runtime-config:/config:ro
+    depends_on:
+      business-api:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - python -c "import urllib.request; urllib.request.urlopen('http://localhost:8001/health/ready')"
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+    restart: unless-stopped
+  ai-worker:
+    image: cskb-portfolio-ai:local
+    build: *ai-build
+    environment: *ai-environment
+    volumes:
+    - runtime-config:/config:ro
+    command:
+    - python
+    - -m
+    - cskb_ai.worker.main
+    depends_on:
+      business-api:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - python -c "import os,time; assert time.time()-os.path.getmtime('/tmp/worker-heartbeat') < 45"
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+    restart: unless-stopped
+  web:
+    image: cskb-portfolio-web:local
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-alpine}
+        NGINX_IMAGE: ${NGINX_IMAGE:-nginx:1.28-alpine}
+    ports:
+    - 127.0.0.1:${WEB_PORT:-18080}:80
+    depends_on:
+      business-api:
+        condition: service_healthy
+      ai-api:
+        condition: service_healthy
+      ai-worker:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -q -O- http://127.0.0.1/health/proxy
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+    restart: unless-stopped
+  smoke:
+    image: cskb-portfolio-ai:local
+    build: *ai-build
+    profiles:
+    - test
+    environment:
+      BASE_URL: http://web
+      PUBLIC_ORIGIN: http://127.0.0.1:${WEB_PORT:-18080}
+      DEMO_LOGIN: ${DEMO_LOGIN:-admin}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-LocalDemo123!}
+    volumes:
+    - ./scripts:/checks:ro
+    command:
+    - python
+    - /checks/smoke.py
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: 'no'
+volumes:
+  mysql-data: {}
+  redis-data: {}
+  rabbit-data: {}
+  s3-data: {}
+  search-data: {}
+  runtime-config: {}
+  ledger-data: {}
+  java-data: {}

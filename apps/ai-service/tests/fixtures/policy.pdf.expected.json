@@ -1,0 +1,21 @@
+{
+  "text": "Product X100: 7 days, except damaged goods.",
+  "blocks": [
+    {
+      "text": "Product X100: 7 days, except damaged goods.",
+      "blockType": "PARAGRAPH",
+      "headingPath": [],
+      "page": 1,
+      "sourceLocation": {
+        "physicalPage": 1
+      },
+      "sourceQuality": "NORMAL",
+      "charStart": 0,
+      "charEnd": 43
+    }
+  ],
+  "sourceSha256": "42349d86dca14bc95bb73e19fd030dcb9f7eb7742400451bb89514ed32df09a3",
+  "sourceBytes": 703,
+  "pageCount": 1,
+  "warnings": []
+}

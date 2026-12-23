@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.KnowledgeControlMapper">
+  <resultMap id="control" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.KnowledgeControlMapper$ControlRow">
+    <constructor>
+      <arg column="retrieval_generation" javaType="java.lang.String" />
+      <arg column="target_generation" javaType="java.lang.String" />
+      <arg column="active_embedding_profile_id" javaType="java.lang.String" />
+      <arg column="model_policy_revision" javaType="_long" />
+      <arg column="content_epoch" javaType="_long" />
+      <arg column="status" javaType="java.lang.String" />
+    </constructor>
+  </resultMap>
+  <resultMap id="manifest" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.KnowledgeControlMapper$ManifestRow">
+    <constructor>
+      <arg column="document_id" javaType="java.lang.String" />
+      <arg column="version_id" javaType="java.lang.String" />
+      <arg column="manifest_id" javaType="java.lang.String" />
+      <arg column="file_object_id" javaType="java.lang.String" />
+      <arg column="parser_signature" javaType="java.lang.String" />
+      <arg column="chunk_signature" javaType="java.lang.String" />
+      <arg column="source_sha256" javaType="java.lang.String" />
+    </constructor>
+  </resultMap>
+  <resultMap id="coverage" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.KnowledgeControlMapper$CoverageRow">
+    <constructor><arg column="total" javaType="_long" /><arg column="ready" javaType="_long" /></constructor>
+  </resultMap>
+  <select id="control" resultMap="control">
+    SELECT retrieval_generation, target_generation, active_embedding_profile_id, model_policy_revision, content_epoch, status
+    FROM tenants WHERE id = #{tenantId}<if test="lock"> FOR UPDATE</if>
+  </select>
+  <update id="target">
+    UPDATE tenants SET target_generation = #{generation}, row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE id = #{tenantId} AND status = 'ACTIVE' AND model_policy_revision = #{expectedRevision}
+  </update>
+  <update id="switchActive">
+    UPDATE tenants SET retrieval_generation = #{generation}, active_embedding_profile_id = #{profileId},
+      target_generation = #{retainedGeneration}, model_policy_revision = model_policy_revision + 1,
+      content_epoch = content_epoch + 1, authz_epoch = authz_epoch + 1, row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE id = #{tenantId} AND status = 'ACTIVE' AND model_policy_revision = #{expected.configRevision}
+      AND content_epoch = #{expected.contentEpoch} AND retrieval_generation = #{expected.generation}
+      AND active_embedding_profile_id = #{expected.profileId}
+  </update>
+  <sql id="projection">
+    SELECT d.id AS document_id, v.id AS version_id, m.id AS manifest_id, v.file_object_id,
+      v.parser_profile AS parser_signature, v.chunk_profile AS chunk_signature, v.source_sha256
+    FROM documents d JOIN document_versions v ON v.tenant_id = d.tenant_id AND v.document_id = d.id
+    LEFT JOIN document_manifests m ON m.tenant_id = v.tenant_id AND m.version_id = v.id AND m.id = v.active_manifest_id
+  </sql>
+  <select id="version" resultMap="manifest">
+    <include refid="projection" />
+    WHERE d.tenant_id = #{tenantId} AND v.id = #{versionId} AND d.state IN ('DRAFT','ACTIVE','ARCHIVED')
+      AND v.processing_status NOT IN ('DELETING','DELETED')
+  </select>
+  <select id="published" resultMap="manifest">
+    <include refid="projection" />
+    JOIN knowledge_bases kb ON kb.tenant_id = d.tenant_id AND kb.id = d.kb_id AND kb.status = 'ACTIVE'
+    WHERE d.tenant_id = #{tenantId} AND d.state = 'ACTIVE' AND d.published_version_id = v.id
+      AND m.status = 'ACTIVE' AND m.chunk_count = m.imported_chunk_count
+      <if test="afterManifestId != null">AND m.id &gt; #{afterManifestId}</if>
+      AND NOT EXISTS (SELECT 1 FROM index_builds b WHERE b.tenant_id = d.tenant_id AND b.manifest_id = m.id
+        AND b.generation = #{generation} AND b.status = 'ACTIVE' AND b.active_slot = 1
+        AND b.expected_chunks = m.chunk_count AND b.indexed_chunks = m.chunk_count AND b.checksum IS NOT NULL)
+    ORDER BY m.id LIMIT #{limit}
+  </select>
+  <select id="coverage" resultMap="coverage">
+    SELECT COUNT(*) AS total,
+      COALESCE(SUM(CASE WHEN m.status = 'ACTIVE' AND m.chunk_count = m.imported_chunk_count
+        AND EXISTS (SELECT 1 FROM index_builds b WHERE b.tenant_id = d.tenant_id AND b.manifest_id = m.id
+          AND b.generation = #{generation} AND b.status = 'ACTIVE' AND b.active_slot = 1
+          AND b.embedding_signature = #{signature} AND b.dimension = #{dimension}
+          AND b.expected_chunks = m.chunk_count AND b.indexed_chunks = m.chunk_count AND b.checksum IS NOT NULL)
+        THEN 1 ELSE 0 END), 0) AS ready
+    FROM documents d JOIN knowledge_bases kb ON kb.tenant_id = d.tenant_id AND kb.id = d.kb_id AND kb.status = 'ACTIVE'
+    LEFT JOIN document_versions v ON v.tenant_id = d.tenant_id AND v.document_id = d.id AND v.id = d.published_version_id
+    LEFT JOIN document_manifests m ON m.tenant_id = v.tenant_id AND m.version_id = v.id AND m.id = v.active_manifest_id
+    WHERE d.tenant_id = #{tenantId} AND d.state = 'ACTIVE' AND d.published_version_id IS NOT NULL
+  </select>
+  <select id="chunkIds" resultType="string">
+    SELECT id FROM document_chunks WHERE tenant_id = #{tenantId} AND manifest_id = #{manifestId} ORDER BY chunk_ordinal
+  </select>
+</mapper>

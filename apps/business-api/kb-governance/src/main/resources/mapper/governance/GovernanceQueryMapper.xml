@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.governance.infrastructure.persistence.mapper.GovernanceQueryMapper">
+  <select id="usage" resultType="com.zhuxing.cskb.governance.infrastructure.persistence.entity.UsageSummaryEntity">
+    SELECT DATE_FORMAT(r.created_at,'%Y-%m-%d') AS date,r.model_profile_id,r.purpose,r.currency,
+      CASE WHEN COUNT(u.input_tokens)=COUNT(*) THEN SUM(u.input_tokens) ELSE NULL END AS input_tokens,
+      CASE WHEN COUNT(u.output_tokens)=COUNT(*) THEN SUM(u.output_tokens) ELSE NULL END AS output_tokens,
+      COALESCE(SUM(u.cost),0) AS known_cost,
+      SUM(CASE WHEN r.state='UNKNOWN' THEN r.reserved_cost ELSE 0 END) AS reserved_unknown_cost,
+      SUM(CASE WHEN r.state='UNKNOWN' THEN 1 ELSE 0 END) AS unknown_call_count
+    FROM model_call_reservations r LEFT JOIN model_usage u ON u.call_id=r.call_id AND u.tenant_id=r.tenant_id
+    WHERE r.created_at &gt;= #{from} AND r.created_at &lt; #{to}
+      <if test="profileId != null">AND r.model_profile_id=#{profileId}</if>
+      <if test="purpose != null">AND r.purpose=#{purpose}</if>
+    GROUP BY DATE_FORMAT(r.created_at,'%Y-%m-%d'),r.model_profile_id,r.purpose,r.currency
+    ORDER BY date DESC,r.model_profile_id,r.purpose,r.currency LIMIT 101
+  </select>
+  <select id="audits" resultType="com.zhuxing.cskb.governance.infrastructure.persistence.entity.GovernanceAuditReadEntity">
+    SELECT id,created_at,actor_type,actor_member_id,action,resource_type,resource_id,outcome,occurred_at
+    FROM audit_events WHERE occurred_at &gt;= #{from} AND occurred_at &lt; #{to}
+      <if test="action != null">AND action=#{action}</if>
+      <if test="actorId != null">AND actor_member_id=#{actorId}</if>
+      <if test="resourceType != null">AND resource_type=#{resourceType}</if>
+      <if test="outcome != null">AND outcome=#{outcome}</if>
+      <if test="afterTime != null">
+        AND (created_at &lt; #{afterTime} OR (created_at=#{afterTime} AND id &lt; #{afterId}))
+      </if>
+      AND (created_at &lt; #{upperTime} OR (created_at=#{upperTime} AND id &lt;= #{upperId}))
+    ORDER BY created_at DESC,id DESC LIMIT 101
+  </select>
+</mapper>

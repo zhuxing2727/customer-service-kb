@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kb.example.invalid/schemas/sse/business-v1",
+  "description": "Logical JSON payload for seven business SSE event types. Wire framing, UTF-8 splitting and multi-line data are validated by the streaming parser.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "meta"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "turnId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "sessionId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "requestId": {
+              "type": "string"
+            },
+            "startedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "turnId",
+            "sessionId",
+            "requestId",
+            "startedAt"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "event",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "status"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "stage": {
+              "type": "string",
+              "enum": [
+                "RETRIEVING",
+                "GENERATING"
+              ]
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "stage",
+            "message"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "event",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "answer_delta"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "seq",
+            "text"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "event",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "citation"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "citationNo": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 24
+            },
+            "title": {
+              "type": "string"
+            },
+            "location": {
+              "type": "string"
+            },
+            "citationEndpoint": {
+              "type": "string",
+              "pattern": "^/api/v1/chat/messages/[1-9][0-9]*/citations/[1-9][0-9]*$"
+            }
+          },
+          "required": [
+            "citationNo",
+            "title",
+            "location",
+            "citationEndpoint"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "event",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "refusal"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "reasonCode": {
+              "type": "string",
+              "enum": [
+                "NO_PUBLISHED_KNOWLEDGE",
+                "NO_RELEVANT_EVIDENCE",
+                "CONFLICTING_EVIDENCE"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "suggestedQuestions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 5
+            }
+          },
+          "required": [
+            "reasonCode",
+            "text",
+            "suggestedQuestions"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "event",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "error"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "safeMessage": {
+              "type": "string"
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "persisted": {
+              "type": "boolean"
+            },
+            "turnId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            }
+          },
+          "required": [
+            "code",
+            "safeMessage",
+            "retryable",
+            "persisted",
+            "turnId"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "event",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "done"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "turnId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "COMPLETED",
+                "REFUSED",
+                "CANCELLED"
+              ]
+            },
+            "messageId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "citationCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 24
+            },
+            "persisted": {
+              "const": true
+            }
+          },
+          "required": [
+            "turnId",
+            "status",
+            "messageId",
+            "citationCount",
+            "persisted"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "event",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

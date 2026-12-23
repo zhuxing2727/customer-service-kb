@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kb.example.invalid/schemas/sse/internal-v1",
+  "description": "Internal generation stream from FastAPI to Java; it cannot introduce unapproved evidence.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "delta"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "seq",
+            "text"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "event",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "usage"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "callId": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 64
+            },
+            "inputTokens": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "outputTokens": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "usageStatus": {
+              "type": "string",
+              "enum": [
+                "ACTUAL",
+                "ESTIMATED",
+                "UNKNOWN"
+              ]
+            },
+            "providerRequestId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            }
+          },
+          "required": [
+            "callId",
+            "inputTokens",
+            "outputTokens",
+            "usageStatus",
+            "providerRequestId"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "event",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "end"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "finishReason": {
+              "type": "string",
+              "enum": [
+                "STOP",
+                "LENGTH",
+                "CANCELLED"
+              ]
+            },
+            "usageReported": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "finishReason",
+            "usageReported"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "event",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "error"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "safeMessage": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "callId": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "code",
+            "safeMessage",
+            "retryable",
+            "callId"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "event",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

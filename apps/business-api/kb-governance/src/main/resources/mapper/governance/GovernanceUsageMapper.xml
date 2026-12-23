@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.governance.infrastructure.persistence.mapper.GovernanceUsageMapper">
+  <select id="find" resultType="com.zhuxing.cskb.governance.infrastructure.persistence.entity.ModelUsageEntity">
+    SELECT * FROM model_usage WHERE call_id=#{callId}
+  </select>
+  <insert id="insertUsage">
+    INSERT INTO model_usage (id,call_id,member_id,turn_id,job_id,model_profile_id,purpose,
+      input_tokens,output_tokens,estimated_tokens,charge_status,cost,currency,latency_ms,
+      provider_request_id,status,price_snapshot_json,trace_id)
+    VALUES (#{e.id},#{e.callId},#{e.memberId},#{e.turnId},#{e.jobId},#{e.modelProfileId},#{e.purpose},
+      #{e.inputTokens},#{e.outputTokens},#{e.estimatedTokens},#{e.chargeStatus},#{e.cost},#{e.currency},
+      #{e.latencyMs},#{e.providerRequestId},#{e.status},#{e.priceSnapshotJson},#{e.traceId})
+  </insert>
+  <update id="updateUsage">
+    UPDATE model_usage SET input_tokens=#{e.inputTokens},output_tokens=#{e.outputTokens},
+      estimated_tokens=#{e.estimatedTokens},charge_status=#{e.chargeStatus},cost=#{e.cost},
+      latency_ms=#{e.latencyMs},provider_request_id=#{e.providerRequestId},status=#{e.status}
+    WHERE call_id=#{e.callId} AND charge_status='UNKNOWN'
+  </update>
+</mapper>

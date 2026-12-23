@@ -1,0 +1,1015 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kb.example.invalid/schemas/events/v1",
+  "description": "Durable RabbitMQ event contracts. Envelope and payload max 256 KiB; enforce serialized byte length in publisher/consumer.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "eventType": {
+          "const": "document.ingest.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "tenantId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+        },
+        "aggregateId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causationId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "traceparent": {
+          "type": "string",
+          "pattern": "^00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}$"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "jobId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "jobType": {
+              "type": "string",
+              "enum": [
+                "INGEST",
+                "REINDEX",
+                "REEMBED"
+              ]
+            },
+            "documentId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "versionId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "kbId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "attempt": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "fencingToken": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "inputObject": {
+              "type": "object",
+              "properties": {
+                "objectKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "pattern": "^(quarantine|originals|artifacts)/[A-Za-z0-9._/-]+$"
+                },
+                "versionId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 255
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "byteLength": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "objectKey",
+                "sha256",
+                "byteLength"
+              ],
+              "additionalProperties": true
+            },
+            "parserSignature": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "chunkSignature": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "targetGenerations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true
+            },
+            "indexBuildAllocations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "generation": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "indexBuildId": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,19}$",
+                    "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+                  },
+                  "embeddingSignature": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "dimension": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 65536
+                  }
+                },
+                "required": [
+                  "generation",
+                  "indexBuildId",
+                  "embeddingSignature",
+                  "dimension"
+                ],
+                "additionalProperties": true
+              },
+              "minItems": 1,
+              "maxItems": 2
+            },
+            "modelProfileRef": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "manifestId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "chunkArtifact": {
+              "type": "object",
+              "properties": {
+                "objectKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "pattern": "^(quarantine|originals|artifacts)/[A-Za-z0-9._/-]+$"
+                },
+                "versionId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 255
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "byteLength": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "objectKey",
+                "sha256",
+                "byteLength"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "jobId",
+            "jobType",
+            "documentId",
+            "versionId",
+            "kbId",
+            "attempt",
+            "fencingToken",
+            "parserSignature",
+            "chunkSignature",
+            "targetGenerations",
+            "indexBuildAllocations"
+          ],
+          "additionalProperties": true,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "jobType": {
+                    "const": "INGEST"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "inputObject"
+                ]
+              },
+              "else": {
+                "required": [
+                  "manifestId",
+                  "chunkArtifact"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "eventId",
+        "eventType",
+        "schemaVersion",
+        "occurredAt",
+        "producer",
+        "tenantId",
+        "aggregateId",
+        "correlationId",
+        "causationId",
+        "traceparent",
+        "payload"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "eventType": {
+          "const": "document.ingest.completed.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "tenantId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+        },
+        "aggregateId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causationId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "traceparent": {
+          "type": "string",
+          "pattern": "^00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}$"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "jobId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "jobType": {
+              "type": "string",
+              "enum": [
+                "INGEST",
+                "REINDEX",
+                "REEMBED"
+              ]
+            },
+            "documentId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "versionId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "kbId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "attempt": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "fencingToken": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "manifestId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "manifestObject": {
+              "type": "object",
+              "properties": {
+                "objectKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "pattern": "^(quarantine|originals|artifacts)/[A-Za-z0-9._/-]+$"
+                },
+                "versionId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 255
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "byteLength": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "objectKey",
+                "sha256",
+                "byteLength"
+              ],
+              "additionalProperties": true
+            },
+            "manifestSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "chunkCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000
+            },
+            "sourceByteLength": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "promotedOriginal": {
+              "type": "object",
+              "properties": {
+                "objectKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "pattern": "^(quarantine|originals|artifacts)/[A-Za-z0-9._/-]+$"
+                },
+                "versionId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 255
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "byteLength": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "objectKey",
+                "sha256",
+                "byteLength"
+              ],
+              "additionalProperties": true
+            },
+            "readyIndexBuilds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "generation": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "indexBuildId": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,19}$",
+                    "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+                  },
+                  "embeddingSignature": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "dimension": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "expectedChunks": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2000
+                  },
+                  "indexedChunks": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2000
+                  },
+                  "checksum": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "generation",
+                  "indexBuildId",
+                  "embeddingSignature",
+                  "dimension",
+                  "expectedChunks",
+                  "indexedChunks",
+                  "checksum"
+                ],
+                "additionalProperties": true
+              },
+              "minItems": 1,
+              "maxItems": 2
+            },
+            "callIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 64
+              },
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "jobId",
+            "jobType",
+            "documentId",
+            "versionId",
+            "kbId",
+            "attempt",
+            "fencingToken",
+            "manifestId",
+            "manifestObject",
+            "manifestSha256",
+            "chunkCount",
+            "sourceByteLength",
+            "readyIndexBuilds",
+            "callIds"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "eventId",
+        "eventType",
+        "schemaVersion",
+        "occurredAt",
+        "producer",
+        "tenantId",
+        "aggregateId",
+        "correlationId",
+        "causationId",
+        "traceparent",
+        "payload"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "eventType": {
+          "const": "document.ingest.failed.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "tenantId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+        },
+        "aggregateId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causationId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "traceparent": {
+          "type": "string",
+          "pattern": "^00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}$"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "jobId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "jobType": {
+              "type": "string",
+              "enum": [
+                "INGEST",
+                "REINDEX",
+                "REEMBED",
+                "CLEANUP"
+              ]
+            },
+            "documentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[1-9][0-9]{0,19}$"
+            },
+            "attempt": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "fencingToken": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stage": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "errorCode": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "safeSummary": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "traceRef": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            }
+          },
+          "required": [
+            "jobId",
+            "jobType",
+            "attempt",
+            "fencingToken",
+            "stage",
+            "errorCode",
+            "retryable",
+            "safeSummary"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "eventId",
+        "eventType",
+        "schemaVersion",
+        "occurredAt",
+        "producer",
+        "tenantId",
+        "aggregateId",
+        "correlationId",
+        "causationId",
+        "traceparent",
+        "payload"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "eventType": {
+          "const": "document.cleanup.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "tenantId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+        },
+        "aggregateId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causationId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "traceparent": {
+          "type": "string",
+          "pattern": "^00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}$"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "deleteRequestId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "resourceType": {
+              "type": "string",
+              "enum": [
+                "DOCUMENT",
+                "KNOWLEDGE_BASE"
+              ]
+            },
+            "documentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[1-9][0-9]{0,19}$"
+            },
+            "kbId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "fencingToken": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "resourceManifest": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "targetGenerations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "maxItems": 16
+            }
+          },
+          "required": [
+            "deleteRequestId",
+            "resourceType",
+            "kbId",
+            "fencingToken",
+            "resourceManifest"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "eventId",
+        "eventType",
+        "schemaVersion",
+        "occurredAt",
+        "producer",
+        "tenantId",
+        "aggregateId",
+        "correlationId",
+        "causationId",
+        "traceparent",
+        "payload"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "eventType": {
+          "const": "document.cleanup.completed.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "tenantId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+        },
+        "aggregateId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causationId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "traceparent": {
+          "type": "string",
+          "pattern": "^00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}$"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "deleteRequestId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "fencingToken": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "step": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "SUCCEEDED",
+                      "FAILED",
+                      "PENDING_CONFIRMATION"
+                    ]
+                  },
+                  "itemCount": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "verifiedAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "step",
+                  "status",
+                  "itemCount",
+                  "verifiedAt"
+                ],
+                "additionalProperties": true
+              },
+              "minItems": 1,
+              "maxItems": 64
+            }
+          },
+          "required": [
+            "deleteRequestId",
+            "fencingToken",
+            "steps"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "eventId",
+        "eventType",
+        "schemaVersion",
+        "occurredAt",
+        "producer",
+        "tenantId",
+        "aggregateId",
+        "correlationId",
+        "causationId",
+        "traceparent",
+        "payload"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "eventType": {
+          "const": "document.cleanup.failed.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "tenantId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+        },
+        "aggregateId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causationId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "traceparent": {
+          "type": "string",
+          "pattern": "^00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}$"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "deleteRequestId": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+            },
+            "fencingToken": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "step": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "errorCode": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "safeSummary": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          "required": [
+            "deleteRequestId",
+            "fencingToken",
+            "step",
+            "errorCode",
+            "retryable",
+            "safeSummary"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "eventId",
+        "eventType",
+        "schemaVersion",
+        "occurredAt",
+        "producer",
+        "tenantId",
+        "aggregateId",
+        "correlationId",
+        "causationId",
+        "traceparent",
+        "payload"
+      ],
+      "additionalProperties": true
+    }
+  ],
+  "x-maxSerializedBytes": 262144
+}

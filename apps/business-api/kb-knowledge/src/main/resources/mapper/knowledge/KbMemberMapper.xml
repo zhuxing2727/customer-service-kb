@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.KbMemberMapper">
+  <resultMap id="KbMemberEntityMap" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.entity.KbMemberEntity">
+    <id property="id" column="id" />
+    <result property="tenantId" column="tenant_id" />
+    <result property="kbId" column="kb_id" />
+    <result property="memberId" column="member_id" />
+    <result property="role" column="kb_role" />
+    <result property="grantedBy" column="granted_by" />
+    <result property="grantedAt" column="granted_at" />
+    <result property="rowVersion" column="row_version" />
+  </resultMap>
+
+  <resultMap id="CursorRowMap" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.KbMemberMapper$CursorRow">
+    <constructor>
+      <arg column="item_id" javaType="java.lang.String" />
+      <arg column="created_at" javaType="java.time.Instant" />
+    </constructor>
+  </resultMap>
+
+  <resultMap id="KnowledgeBaseRowMap" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.KbMemberMapper$KnowledgeBaseRow">
+    <constructor>
+      <arg column="kb_id" javaType="java.lang.String" />
+      <arg column="name" javaType="java.lang.String" />
+      <arg column="description" javaType="java.lang.String" />
+      <arg column="status" javaType="java.lang.String" />
+      <arg column="row_version" javaType="_long" />
+      <arg column="created_at" javaType="java.time.Instant" />
+      <arg column="kb_role" javaType="java.lang.String" />
+    </constructor>
+  </resultMap>
+
+  <resultMap id="MemberRowMap" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.KbMemberMapper$MemberRow">
+    <constructor>
+      <arg column="member_id" javaType="java.lang.String" />
+      <arg column="kb_id" javaType="java.lang.String" />
+      <arg column="display_name" javaType="java.lang.String" />
+      <arg column="kb_role" javaType="java.lang.String" />
+      <arg column="created_at" javaType="java.time.Instant" />
+      <arg column="id" javaType="java.lang.String" />
+    </constructor>
+  </resultMap>
+
+  <select id="lockActiveTenant" resultType="int">
+    SELECT 1 FROM tenants WHERE id = #{tenantId} AND status = 'ACTIVE' FOR UPDATE
+  </select>
+
+  <select id="lockActiveKnowledgeBase" resultType="int">
+    SELECT 1 FROM knowledge_bases
+    WHERE tenant_id = #{tenantId} AND id = #{kbId} AND status = 'ACTIVE'
+    FOR UPDATE
+  </select>
+
+  <select id="lockActiveMember" resultType="int">
+    SELECT 1 FROM tenant_members
+    WHERE tenant_id = #{tenantId} AND id = #{memberId} AND status = 'ACTIVE'
+    FOR UPDATE
+  </select>
+
+  <select id="findForUpdate" resultMap="KbMemberEntityMap">
+    SELECT id, tenant_id, kb_id, member_id, kb_role, granted_by, granted_at, row_version
+    FROM kb_members
+    WHERE tenant_id = #{tenantId} AND kb_id = #{kbId} AND member_id = #{memberId}
+    FOR UPDATE
+  </select>
+
+  <select id="countActiveOwners" resultType="int">
+    SELECT COUNT(*)
+    FROM kb_members km
+    JOIN tenant_members tm
+      ON tm.tenant_id = km.tenant_id AND tm.id = km.member_id AND tm.status = 'ACTIVE'
+    WHERE km.tenant_id = #{tenantId} AND km.kb_id = #{kbId} AND km.kb_role = 'OWNER'
+  </select>
+
+  <insert id="insertMembership">
+    INSERT INTO kb_members (
+      id, kb_id, member_id, kb_role, granted_by, granted_at
+    ) VALUES (
+      #{id}, #{kbId}, #{memberId}, #{role}, #{actorMemberId}, UTC_TIMESTAMP(3)
+    )
+  </insert>
+
+  <update id="changeRole">
+    UPDATE kb_members
+    SET kb_role = #{role}, granted_by = #{actorMemberId},
+        granted_at = UTC_TIMESTAMP(3), updated_at = UTC_TIMESTAMP(3),
+        row_version = row_version + 1
+    WHERE tenant_id = #{tenantId} AND kb_id = #{kbId} AND member_id = #{memberId}
+      AND row_version = #{expectedVersion}
+  </update>
+
+  <delete id="deleteMembership">
+    DELETE FROM kb_members
+    WHERE tenant_id = #{tenantId} AND kb_id = #{kbId} AND member_id = #{memberId}
+  </delete>
+
+  <update id="incrementKnowledgeBaseAcl">
+    UPDATE knowledge_bases
+    SET acl_version = acl_version + 1, row_version = row_version + 1,
+        updated_by = #{actorMemberId}, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND id = #{kbId} AND status = 'ACTIVE'
+  </update>
+
+  <update id="incrementTenantEpoch">
+    UPDATE tenants
+    SET authz_epoch = authz_epoch + 1, row_version = row_version + 1,
+        updated_at = UTC_TIMESTAMP(3)
+    WHERE id = #{tenantId} AND status = 'ACTIVE'
+  </update>
+
+  <insert id="insertKnowledgeBase">
+    INSERT INTO knowledge_bases (
+      id, created_by, updated_by, name, description, status,
+      acl_version, row_version, default_retrieval_profile_json
+    ) VALUES (
+      #{kbId}, #{actorMemberId}, #{actorMemberId}, #{name}, #{description},
+      'ACTIVE', 1, 1, JSON_OBJECT('schemaVersion', 1)
+    )
+  </insert>
+
+  <update id="updateKnowledgeBase">
+    UPDATE knowledge_bases
+    SET name = COALESCE(#{name}, name),
+        description = CASE WHEN #{descriptionProvided} THEN #{description} ELSE description END,
+        updated_by = #{actorMemberId}, updated_at = UTC_TIMESTAMP(3),
+        row_version = row_version + 1
+    WHERE tenant_id = #{tenantId} AND id = #{kbId} AND status = 'ACTIVE'
+      AND row_version = #{expectedVersion}
+  </update>
+
+  <select id="findActiveKnowledgeBase" resultMap="KnowledgeBaseRowMap">
+    SELECT id AS kb_id, name, description, status, row_version, created_at,
+           NULL AS kb_role
+    FROM knowledge_bases
+    WHERE tenant_id = #{tenantId} AND id = #{kbId} AND status = 'ACTIVE'
+  </select>
+
+  <select id="findKnowledgeBaseListUpperBound" resultMap="CursorRowMap">
+    SELECT kb.id AS item_id, kb.created_at
+    FROM knowledge_bases kb
+    JOIN kb_members km
+      ON km.tenant_id = kb.tenant_id AND km.kb_id = kb.id AND km.member_id = #{memberId}
+    JOIN tenant_members tm
+      ON tm.tenant_id = km.tenant_id AND tm.id = km.member_id AND tm.status = 'ACTIVE'
+    WHERE kb.tenant_id = #{tenantId} AND kb.status = 'ACTIVE'
+      AND (#{keyword} IS NULL OR LOCATE(#{keyword}, kb.name) > 0)
+    ORDER BY kb.created_at DESC, kb.id DESC
+    LIMIT 1
+  </select>
+
+  <select id="listKnowledgeBases" resultMap="KnowledgeBaseRowMap">
+    SELECT kb.id AS kb_id, kb.name, kb.description, kb.status, kb.row_version,
+           kb.created_at, km.kb_role
+    FROM knowledge_bases kb
+    JOIN kb_members km
+      ON km.tenant_id = kb.tenant_id AND km.kb_id = kb.id AND km.member_id = #{memberId}
+    JOIN tenant_members tm
+      ON tm.tenant_id = km.tenant_id AND tm.id = km.member_id AND tm.status = 'ACTIVE'
+    WHERE kb.tenant_id = #{tenantId} AND kb.status = 'ACTIVE'
+      AND (#{keyword} IS NULL OR LOCATE(#{keyword}, kb.name) > 0)
+    <if test="afterCreatedAt != null">
+      AND (kb.created_at &lt; #{afterCreatedAt}
+        OR (kb.created_at = #{afterCreatedAt} AND kb.id &lt; #{afterId}))
+    </if>
+      AND (kb.created_at &lt; #{upperCreatedAt}
+        OR (kb.created_at = #{upperCreatedAt} AND kb.id &lt;= #{upperId}))
+    ORDER BY kb.created_at DESC, kb.id DESC
+    LIMIT #{limit}
+  </select>
+
+  <select id="findMemberListUpperBound" resultMap="CursorRowMap">
+    SELECT km.id AS item_id, km.created_at
+    FROM kb_members km
+    JOIN tenant_members tm
+      ON tm.tenant_id = km.tenant_id AND tm.id = km.member_id AND tm.status = 'ACTIVE'
+    WHERE km.tenant_id = #{tenantId} AND km.kb_id = #{kbId}
+    ORDER BY km.created_at DESC, km.id DESC
+    LIMIT 1
+  </select>
+
+  <select id="listMembers" resultMap="MemberRowMap">
+    SELECT km.member_id, km.kb_id, u.display_name, km.kb_role, km.created_at, km.id
+    FROM kb_members km
+    JOIN tenant_members tm
+      ON tm.tenant_id = km.tenant_id AND tm.id = km.member_id AND tm.status = 'ACTIVE'
+    JOIN users u ON u.id = tm.user_id
+    WHERE km.tenant_id = #{tenantId} AND km.kb_id = #{kbId}
+    <if test="afterCreatedAt != null">
+      AND (km.created_at &lt; #{afterCreatedAt}
+        OR (km.created_at = #{afterCreatedAt} AND km.id &lt; #{afterId}))
+    </if>
+      AND (km.created_at &lt; #{upperCreatedAt}
+        OR (km.created_at = #{upperCreatedAt} AND km.id &lt;= #{upperId}))
+    ORDER BY km.created_at DESC, km.id DESC
+    LIMIT #{limit}
+  </select>
+
+  <select id="findActiveMember" resultMap="MemberRowMap">
+    SELECT km.member_id, km.kb_id, u.display_name, km.kb_role, km.created_at, km.id
+    FROM kb_members km
+    JOIN tenant_members tm
+      ON tm.tenant_id = km.tenant_id AND tm.id = km.member_id AND tm.status = 'ACTIVE'
+    JOIN users u ON u.id = tm.user_id
+    WHERE km.tenant_id = #{tenantId} AND km.kb_id = #{kbId} AND km.member_id = #{memberId}
+  </select>
+
+  <!-- Authorization uses current membership and active tenant/member/KB state. -->
+  <select id="findActiveRoleForAuthorization" resultType="string">
+    SELECT kbm.kb_role
+    FROM kb_members kbm
+    JOIN tenants t ON t.id = kbm.tenant_id AND t.status = 'ACTIVE'
+    JOIN tenant_members tm
+      ON tm.tenant_id = kbm.tenant_id AND tm.id = kbm.member_id AND tm.status = 'ACTIVE'
+    JOIN knowledge_bases kb
+      ON kb.tenant_id = kbm.tenant_id AND kb.id = kbm.kb_id AND kb.status = 'ACTIVE'
+    WHERE kbm.tenant_id = #{tenantId}
+      AND kbm.kb_id = #{kbId}
+      AND kbm.member_id = #{memberId}
+  </select>
+</mapper>

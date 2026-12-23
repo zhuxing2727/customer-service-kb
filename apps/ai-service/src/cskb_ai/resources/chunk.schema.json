@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kb.example.invalid/schemas/chunk/v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "tenantId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+    },
+    "kbId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+    },
+    "documentId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+    },
+    "versionId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+    },
+    "manifestId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+    },
+    "chunkId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+    },
+    "chunkOrdinal": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1999
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384,
+      "description": "Maximum 16384 UTF-8 bytes; code-point maxLength alone is insufficient."
+    },
+    "contentSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "tokenCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "charStart": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "charEnd": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pageStart": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "pageEnd": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "headingPath": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1024
+    },
+    "blockType": {
+      "type": "string",
+      "enum": [
+        "PARAGRAPH",
+        "TABLE",
+        "LIST",
+        "HEADING",
+        "CODE",
+        "OTHER"
+      ]
+    },
+    "anchor": {
+      "$ref": "#/$defs/anchor"
+    },
+    "sourceQuality": {
+      "type": "string",
+      "enum": [
+        "NORMAL",
+        "LOW_TEXT",
+        "TABLE_DEGRADED"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "tenantId",
+    "kbId",
+    "documentId",
+    "versionId",
+    "manifestId",
+    "chunkId",
+    "chunkOrdinal",
+    "content",
+    "contentSha256",
+    "tokenCount",
+    "charStart",
+    "charEnd",
+    "pageStart",
+    "pageEnd",
+    "headingPath",
+    "blockType",
+    "anchor",
+    "sourceQuality"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "anchor": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "PDF_PAGE",
+            "DOCX_HEADING",
+            "TEXT_RANGE",
+            "TABLE_ROWS"
+          ]
+        },
+        "startChar": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "endChar": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pageStart": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "pageEnd": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "headingPath": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "maxItems": 16
+        },
+        "blockType": {
+          "type": "string",
+          "enum": [
+            "PARAGRAPH",
+            "TABLE",
+            "LIST",
+            "HEADING",
+            "CODE",
+            "OTHER"
+          ]
+        },
+        "tableRowStart": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "tableRowEnd": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "startChar",
+        "endChar",
+        "pageStart",
+        "pageEnd",
+        "headingPath",
+        "blockType",
+        "tableRowStart",
+        "tableRowEnd"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

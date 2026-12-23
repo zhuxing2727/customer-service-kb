@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.governance.infrastructure.persistence.mapper.GovernanceModelMapper">
+  <select id="profiles" resultType="com.zhuxing.cskb.governance.infrastructure.persistence.entity.ModelProfileEntity">
+    SELECT * FROM model_profiles WHERE status='ACTIVE' ORDER BY id LIMIT 100
+  </select>
+  <select id="profile" resultType="com.zhuxing.cskb.governance.infrastructure.persistence.entity.ModelProfileEntity">
+    SELECT * FROM model_profiles WHERE id=#{id}
+  </select>
+  <select id="readPolicy" resultType="com.zhuxing.cskb.governance.infrastructure.persistence.entity.TenantModelPolicyEntity">
+    SELECT id,default_chat_profile_id,default_rerank_profile_id,active_embedding_profile_id,
+      model_policy_revision FROM tenants WHERE id=#{tenantId} AND status='ACTIVE'
+  </select>
+  <select id="lockPolicy" resultType="com.zhuxing.cskb.governance.infrastructure.persistence.entity.TenantModelPolicyEntity">
+    SELECT id,default_chat_profile_id,default_rerank_profile_id,active_embedding_profile_id,
+      model_policy_revision FROM tenants WHERE id=#{tenantId} AND status='ACTIVE' FOR UPDATE
+  </select>
+  <update id="updatePolicy">
+    UPDATE tenants SET default_chat_profile_id=#{chatId},default_rerank_profile_id=#{rerankId},
+      model_policy_revision=model_policy_revision+1,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3)
+    WHERE id=#{tenantId} AND status='ACTIVE' AND model_policy_revision=#{revision}
+  </update>
+</mapper>

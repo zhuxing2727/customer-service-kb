@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.ingestion.infrastructure.persistence.mapper.EmbeddingMigrationMapper">
+  <resultMap id="row" type="com.zhuxing.cskb.ingestion.infrastructure.persistence.entity.EmbeddingMigrationEntity">
+    <result property="id" column="id" />
+    <result property="createdAt" column="created_at" />
+    <result property="tenantId" column="tenant_id" />
+    <result property="updatedAt" column="updated_at" />
+    <result property="rowVersion" column="row_version" />
+    <result property="createdBy" column="created_by" />
+    <result property="updatedBy" column="updated_by" />
+    <result property="sourceGeneration" column="source_generation" />
+    <result property="targetGeneration" column="target_generation" />
+    <result property="sourceProfileId" column="source_profile_id" />
+    <result property="targetProfileId" column="target_profile_id" />
+    <result property="status" column="status" />
+    <result property="configRevision" column="config_revision" />
+    <result property="coverageWatermark" column="coverage_watermark" />
+    <result property="totalManifests" column="total_manifests" />
+    <result property="readyManifests" column="ready_manifests" />
+    <result property="evaluationReportRef" column="evaluation_report_ref" />
+    <result property="rollbackUntil" column="rollback_until" />
+    <result property="failureCode" column="failure_code" />
+  </resultMap>
+  <select id="find" resultMap="row">
+    SELECT * FROM embedding_migrations WHERE tenant_id = #{tenantId} AND id = #{id}
+  </select>
+  <select id="lock" resultMap="row">
+    SELECT * FROM embedding_migrations WHERE tenant_id = #{tenantId} AND id = #{id} FOR UPDATE
+  </select>
+  <insert id="insertRecord">
+    INSERT INTO embedding_migrations (id, row_version, created_by, updated_by, source_generation, target_generation, source_profile_id, target_profile_id, status, config_revision, coverage_watermark, total_manifests, ready_manifests, evaluation_report_ref, rollback_until, failure_code)
+    VALUES (#{row.id}, #{row.rowVersion}, #{row.createdBy}, #{row.updatedBy}, #{row.sourceGeneration}, #{row.targetGeneration}, #{row.sourceProfileId}, #{row.targetProfileId}, #{row.status}, #{row.configRevision}, #{row.coverageWatermark}, #{row.totalManifests}, #{row.readyManifests}, #{row.evaluationReportRef}, #{row.rollbackUntil}, #{row.failureCode})
+  </insert>
+  <update id="updateRecord">
+    UPDATE embedding_migrations
+    SET created_by = #{row.createdBy},
+        updated_by = #{row.updatedBy},
+        source_generation = #{row.sourceGeneration},
+        target_generation = #{row.targetGeneration},
+        source_profile_id = #{row.sourceProfileId},
+        target_profile_id = #{row.targetProfileId},
+        status = #{row.status},
+        config_revision = #{row.configRevision},
+        coverage_watermark = #{row.coverageWatermark},
+        total_manifests = #{row.totalManifests},
+        ready_manifests = #{row.readyManifests},
+        evaluation_report_ref = #{row.evaluationReportRef},
+        rollback_until = #{row.rollbackUntil},
+        failure_code = #{row.failureCode},
+        updated_at = UTC_TIMESTAMP(3), row_version = row_version + 1
+    WHERE tenant_id = #{row.tenantId} AND id = #{row.id} AND row_version = #{row.rowVersion}
+  </update>
+  <select id="hasOpen" resultType="int">
+    SELECT EXISTS(SELECT 1 FROM embedding_migrations
+      WHERE tenant_id = #{tenantId} AND status NOT IN ('FAILED','CLOSED'))
+  </select>
+  <select id="open" resultMap="row">
+    SELECT * FROM embedding_migrations WHERE tenant_id = #{tenantId} AND status NOT IN ('FAILED','CLOSED') ORDER BY id FOR UPDATE
+  </select>
+</mapper>

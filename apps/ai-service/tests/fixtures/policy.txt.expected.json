@@ -1,0 +1,22 @@
+{
+  "text": "X100 refundable in 7 days, except damage.\nSecond line.",
+  "blocks": [
+    {
+      "text": "X100 refundable in 7 days, except damage.\nSecond line.",
+      "blockType": "PARAGRAPH",
+      "headingPath": [],
+      "page": null,
+      "sourceLocation": {
+        "lineStart": 1,
+        "lineEnd": 2
+      },
+      "sourceQuality": "NORMAL",
+      "charStart": 0,
+      "charEnd": 54
+    }
+  ],
+  "sourceSha256": "068bd2af2b115a76e53d3e2a7aefc75e716295cd9f6a59d658d575c735ac8cb2",
+  "sourceBytes": 54,
+  "pageCount": null,
+  "warnings": []
+}

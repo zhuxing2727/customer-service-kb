@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.platform.infrastructure.persistence.mapper.IdempotencyMapper">
+  <resultMap id="record" type="com.zhuxing.cskb.platform.infrastructure.persistence.entity.IdempotencyEntity">
+    <constructor>
+      <idArg column="id" javaType="java.lang.String"/>
+      <arg column="tenant_id" javaType="java.lang.String"/>
+      <arg column="actor_member_id" javaType="java.lang.String"/>
+      <arg column="operation" javaType="java.lang.String"/>
+      <arg column="idempotency_key" javaType="java.lang.String"/>
+      <arg column="request_hash" javaType="java.lang.String"/>
+      <arg column="status" javaType="java.lang.String"/>
+      <arg column="resource_type" javaType="java.lang.String"/>
+      <arg column="resource_id" javaType="java.lang.String"/>
+      <arg column="http_status" javaType="java.lang.Integer"/>
+      <arg column="response_summary_json" javaType="java.lang.String"/>
+    </constructor>
+  </resultMap>
+  <select id="find" resultMap="record">
+    SELECT id, tenant_id, actor_member_id, operation, idempotency_key, request_hash,
+           status, resource_type, resource_id, http_status, response_summary_json
+    FROM api_idempotency_records
+    WHERE tenant_id = #{tenantId} AND actor_member_id = #{actorId}
+      AND operation = #{operation} AND idempotency_key = #{key}
+  </select>
+  <insert id="begin">
+    INSERT INTO api_idempotency_records
+      (id, actor_member_id, operation, idempotency_key, request_hash, status, expires_at)
+    VALUES (#{id}, #{actorId}, #{operation}, #{key}, #{hash},
+            'PROCESSING', DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 365 DAY))
+  </insert>
+  <update id="complete">
+    UPDATE api_idempotency_records
+    SET status = 'SUCCEEDED', resource_type = #{type}, resource_id = #{resourceId},
+        http_status = #{status}, response_summary_json = #{summary},
+        updated_at = UTC_TIMESTAMP(3), row_version = row_version + 1
+    WHERE tenant_id = #{tenantId} AND id = #{id} AND status = 'PROCESSING'
+  </update>
+</mapper>

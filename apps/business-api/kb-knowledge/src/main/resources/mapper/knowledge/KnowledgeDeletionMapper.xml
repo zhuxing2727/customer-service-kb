@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.KnowledgeDeletionMapper">
+  <sql id="documentFilter">
+    tenant_id = #{tenantId}
+    <choose><when test="scope == 'DOCUMENT'">AND id = #{resourceId}</when><otherwise>AND kb_id = #{resourceId}</otherwise></choose>
+  </sql>
+  <sql id="documentIds">SELECT id FROM documents WHERE <include refid="documentFilter" /></sql>
+  <sql id="versionIds">SELECT id FROM document_versions WHERE tenant_id = #{tenantId} AND document_id IN (<include refid="documentIds" />)</sql>
+  <sql id="manifestIds">SELECT id FROM document_manifests WHERE tenant_id = #{tenantId} AND version_id IN (<include refid="versionIds" />)</sql>
+  <resultMap id="control" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.KnowledgeDeletionMapper$ControlRow">
+    <constructor><arg column="kb_id" javaType="java.lang.String" /><arg column="state" javaType="java.lang.String" />
+      <arg column="row_version" javaType="_long" /><arg column="delete_request_id" javaType="java.lang.String" /></constructor>
+  </resultMap>
+  <resultMap id="build" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.KnowledgeDeletionMapper$BuildRow">
+    <constructor><arg column="manifest_id" javaType="java.lang.String" /><arg column="index_build_id" javaType="java.lang.String" />
+      <arg column="generation" javaType="java.lang.String" /><arg column="physical_index_ref" javaType="java.lang.String" /></constructor>
+  </resultMap>
+  <select id="control" resultMap="control">
+    <choose>
+      <when test="scope == 'DOCUMENT'">SELECT kb_id, state, row_version, delete_request_id FROM documents WHERE tenant_id = #{tenantId} AND id = #{resourceId}</when>
+      <otherwise>SELECT id AS kb_id, status AS state, row_version, NULL AS delete_request_id FROM knowledge_bases WHERE tenant_id = #{tenantId} AND id = #{resourceId}</otherwise>
+    </choose>
+    <if test="lock">FOR UPDATE</if>
+  </select>
+  <select id="lockKnowledgeBaseAny" resultType="java.lang.Integer">SELECT 1 FROM knowledge_bases WHERE tenant_id = #{tenantId} AND id = #{kbId} FOR UPDATE</select>
+  <select id="documentIds" resultType="string"><include refid="documentIds" /> ORDER BY id</select>
+  <select id="versions" resultMap="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.DocumentVersionMapper.entity">
+    SELECT * FROM document_versions WHERE tenant_id = #{tenantId} AND document_id IN (<include refid="documentIds" />) ORDER BY id
+  </select>
+  <select id="manifests" resultMap="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.DocumentManifestMapper.entity">
+    SELECT * FROM document_manifests WHERE tenant_id = #{tenantId} AND version_id IN (<include refid="versionIds" />) ORDER BY id
+  </select>
+  <select id="builds" resultMap="build">
+    SELECT manifest_id, id AS index_build_id, generation, physical_index_ref FROM index_builds
+    WHERE tenant_id = #{tenantId} AND manifest_id IN (<include refid="manifestIds" />) ORDER BY id
+  </select>
+  <update id="blockDocuments">
+    UPDATE documents SET state = 'DELETING', published_version_id = NULL, delete_request_id = #{requestId},
+      row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE <include refid="documentFilter" /> AND state &lt;> 'DELETED'
+  </update>
+  <update id="blockKnowledgeBase">
+    UPDATE knowledge_bases SET status = 'DELETING', acl_version = acl_version + 1,
+      row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3) WHERE tenant_id = #{tenantId} AND id = #{resourceId} AND status NOT IN ('DELETING','DELETED')
+  </update>
+  <update id="blockVersions">
+    UPDATE document_versions SET processing_status = 'DELETING', active_manifest_id = NULL, current_job_id = NULL,
+      row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND document_id IN (<include refid="documentIds" />) AND processing_status &lt;> 'DELETED'
+  </update>
+  <update id="blockManifests">
+    UPDATE document_manifests SET status = 'DELETING', row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND version_id IN (<include refid="versionIds" />) AND status &lt;> 'DELETED'
+  </update>
+  <update id="blockBuilds">
+    UPDATE index_builds SET status = 'DELETING', active_slot = NULL, row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND manifest_id IN (<include refid="manifestIds" />) AND status &lt;> 'DELETED'
+  </update>
+  <update id="maskChunks">
+    UPDATE document_chunks SET content = '', heading_path = NULL, anchor_json = JSON_OBJECT('schemaVersion', 1), token_count = 0
+    WHERE tenant_id = #{tenantId} AND document_id IN (<include refid="documentIds" />)
+  </update>
+  <update id="maskVersions">
+    UPDATE document_versions SET failure_code = NULL, failure_summary = NULL, source_sha256 = NULL,
+      row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND document_id IN (<include refid="documentIds" />)
+  </update>
+  <update id="maskDocuments">
+    UPDATE documents SET title = '[deleted]', row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE <include refid="documentFilter" /> AND state IN ('DELETING','DELETED')
+  </update>
+  <update id="maskKnowledgeBase">
+    UPDATE knowledge_bases SET name = '[deleted]', description = NULL, default_retrieval_profile_json = JSON_OBJECT('schemaVersion', 1),
+      row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND id = #{resourceId} AND status IN ('DELETING','DELETED')
+  </update>
+  <select id="residual" resultType="int">
+    SELECT
+      (SELECT COUNT(*) FROM document_chunks WHERE tenant_id = #{tenantId} AND document_id IN (<include refid="documentIds" />)
+        AND (content &lt;> '' OR heading_path IS NOT NULL OR token_count &lt;> 0 OR JSON_LENGTH(anchor_json) &lt;> 1))
+      + (SELECT COUNT(*) FROM documents WHERE <include refid="documentFilter" />
+        AND (state NOT IN ('DELETING','DELETED') OR published_version_id IS NOT NULL OR title &lt;> '[deleted]'))
+      + (SELECT COUNT(*) FROM document_versions WHERE tenant_id = #{tenantId} AND document_id IN (<include refid="documentIds" />)
+        AND (processing_status NOT IN ('DELETING','DELETED') OR active_manifest_id IS NOT NULL OR current_job_id IS NOT NULL
+          OR failure_code IS NOT NULL OR failure_summary IS NOT NULL OR source_sha256 IS NOT NULL))
+      + (SELECT COUNT(*) FROM document_manifests WHERE tenant_id = #{tenantId} AND version_id IN (<include refid="versionIds" />) AND status NOT IN ('DELETING','DELETED'))
+      + (SELECT COUNT(*) FROM index_builds WHERE tenant_id = #{tenantId} AND manifest_id IN (<include refid="manifestIds" />) AND (status NOT IN ('DELETING','DELETED') OR active_slot IS NOT NULL))
+      <if test="scope == 'KNOWLEDGE_BASE'">
+      + (SELECT COUNT(*) FROM knowledge_bases WHERE tenant_id = #{tenantId} AND id = #{resourceId}
+        AND (status NOT IN ('DELETING','DELETED') OR name &lt;> '[deleted]' OR description IS NOT NULL OR JSON_LENGTH(default_retrieval_profile_json) &lt;> 1))
+      </if>
+  </select>
+  <update id="tombstoneDocuments">UPDATE documents SET state = 'DELETED', deleted_at = COALESCE(deleted_at, UTC_TIMESTAMP(3)), row_version = row_version + 1 WHERE <include refid="documentFilter" /> AND state = 'DELETING'</update>
+  <update id="tombstoneKnowledgeBase">UPDATE knowledge_bases SET status = 'DELETED', deleted_at = COALESCE(deleted_at, UTC_TIMESTAMP(3)), row_version = row_version + 1 WHERE tenant_id = #{tenantId} AND id = #{resourceId} AND status = 'DELETING'</update>
+  <update id="tombstoneVersions">UPDATE document_versions SET processing_status = 'DELETED', deleted_at = COALESCE(deleted_at, UTC_TIMESTAMP(3)), row_version = row_version + 1 WHERE tenant_id = #{tenantId} AND document_id IN (<include refid="documentIds" />) AND processing_status = 'DELETING'</update>
+  <update id="tombstoneManifests">UPDATE document_manifests SET status = 'DELETED', row_version = row_version + 1 WHERE tenant_id = #{tenantId} AND version_id IN (<include refid="versionIds" />) AND status = 'DELETING'</update>
+  <update id="tombstoneBuilds">UPDATE index_builds SET status = 'DELETED', active_slot = NULL, row_version = row_version + 1 WHERE tenant_id = #{tenantId} AND manifest_id IN (<include refid="manifestIds" />) AND status = 'DELETING'</update>
+</mapper>

@@ -1,0 +1,45 @@
+{
+  "positive": [
+    {
+      "event": "delta",
+      "data": {
+        "seq": 1,
+        "text": "Approved answer"
+      }
+    },
+    {
+      "event": "usage",
+      "data": {
+        "callId": "call.synthetic-0001",
+        "inputTokens": 120,
+        "outputTokens": 18,
+        "usageStatus": "ACTUAL",
+        "providerRequestId": "provider.synthetic"
+      }
+    },
+    {
+      "event": "end",
+      "data": {
+        "finishReason": "STOP",
+        "usageReported": true
+      }
+    },
+    {
+      "event": "error",
+      "data": {
+        "code": "MODEL_TIMEOUT",
+        "safeMessage": "Provider timeout",
+        "retryable": false,
+        "callId": "call.synthetic-0001"
+      }
+    }
+  ],
+  "negative": [
+    {
+      "event": "citation",
+      "data": {
+        "citationNo": 1
+      }
+    }
+  ]
+}

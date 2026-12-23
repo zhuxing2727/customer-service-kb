@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.identity.infrastructure.persistence.mapper.UserMapper">
+  <resultMap id="AccountRowMap" type="com.zhuxing.cskb.identity.infrastructure.persistence.mapper.UserMapper$AccountRow">
+    <constructor>
+      <arg column="id" javaType="java.lang.String" />
+      <arg column="login_name_normalized" javaType="java.lang.String" />
+      <arg column="display_name" javaType="java.lang.String" />
+      <arg column="password_hash" javaType="java.lang.String" />
+      <arg column="status" javaType="java.lang.String" />
+      <arg column="auth_version" javaType="_long" />
+      <arg column="password_change_required" javaType="_boolean" />
+    </constructor>
+  </resultMap>
+  <sql id="AccountColumns">id, login_name_normalized, display_name, password_hash, status, auth_version, password_change_required</sql>
+  <select id="lockByLogin" resultMap="AccountRowMap">
+    SELECT <include refid="AccountColumns" /> FROM users WHERE login_name_normalized = #{login} FOR UPDATE
+  </select>
+  <select id="lockById" resultMap="AccountRowMap">
+    SELECT <include refid="AccountColumns" /> FROM users WHERE id = #{userId} FOR UPDATE
+  </select>
+  <insert id="insertAccount">
+    INSERT INTO users (id, login_name_normalized, display_name, password_hash, status, password_change_required)
+    VALUES (#{userId}, #{login}, #{login}, #{passwordHash}, 'ACTIVE', TRUE)
+  </insert>
+  <update id="incrementVersion">
+    UPDATE users SET auth_version = auth_version + 1, updated_at = UTC_TIMESTAMP(3), row_version = row_version + 1 WHERE id = #{userId}
+  </update>
+  <update id="setAcceptedPassword">
+    UPDATE users SET password_hash = #{passwordHash}, password_changed_at = UTC_TIMESTAMP(3), password_change_required = FALSE,
+      auth_version = auth_version + 1, row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3) WHERE id = #{userId}
+  </update>
+</mapper>

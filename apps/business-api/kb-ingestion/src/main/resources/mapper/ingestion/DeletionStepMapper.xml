@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.ingestion.infrastructure.persistence.mapper.DeletionStepMapper">
+  <resultMap id="row" type="com.zhuxing.cskb.ingestion.infrastructure.persistence.entity.DeletionStepEntity">
+    <result property="id" column="id" />
+    <result property="createdAt" column="created_at" />
+    <result property="tenantId" column="tenant_id" />
+    <result property="updatedAt" column="updated_at" />
+    <result property="rowVersion" column="row_version" />
+    <result property="requestId" column="request_id" />
+    <result property="stepKey" column="step_key" />
+    <result property="targetRef" column="target_ref" />
+    <result property="status" column="status" />
+    <result property="attempt" column="attempt" />
+    <result property="fencingToken" column="fencing_token" />
+    <result property="leaseOwner" column="lease_owner" />
+    <result property="leaseExpiresAt" column="lease_expires_at" />
+    <result property="nextRetryAt" column="next_retry_at" />
+    <result property="completedAt" column="completed_at" />
+    <result property="resultHash" column="result_hash" />
+    <result property="safeErrorCode" column="safe_error_code" />
+  </resultMap>
+  <select id="find" resultMap="row">
+    SELECT * FROM deletion_steps WHERE tenant_id = #{tenantId} AND id = #{id}
+  </select>
+  <select id="lock" resultMap="row">
+    SELECT * FROM deletion_steps WHERE tenant_id = #{tenantId} AND id = #{id} FOR UPDATE
+  </select>
+  <insert id="insertRecord">
+    INSERT INTO deletion_steps (id, row_version, request_id, step_key, target_ref, status, attempt, fencing_token, lease_owner, lease_expires_at, next_retry_at, completed_at, result_hash, safe_error_code)
+    VALUES (#{row.id}, #{row.rowVersion}, #{row.requestId}, #{row.stepKey}, #{row.targetRef}, #{row.status}, #{row.attempt}, #{row.fencingToken}, #{row.leaseOwner}, #{row.leaseExpiresAt}, #{row.nextRetryAt}, #{row.completedAt}, #{row.resultHash}, #{row.safeErrorCode})
+  </insert>
+  <update id="updateRecord">
+    UPDATE deletion_steps
+    SET request_id = #{row.requestId},
+        step_key = #{row.stepKey},
+        target_ref = #{row.targetRef},
+        status = #{row.status},
+        attempt = #{row.attempt},
+        fencing_token = #{row.fencingToken},
+        lease_owner = #{row.leaseOwner},
+        lease_expires_at = #{row.leaseExpiresAt},
+        next_retry_at = #{row.nextRetryAt},
+        completed_at = #{row.completedAt},
+        result_hash = #{row.resultHash},
+        safe_error_code = #{row.safeErrorCode},
+        updated_at = UTC_TIMESTAMP(3), row_version = row_version + 1
+    WHERE tenant_id = #{row.tenantId} AND id = #{row.id} AND row_version = #{row.rowVersion}
+  </update>
+  <select id="byRequest" resultMap="row">
+    SELECT * FROM deletion_steps WHERE tenant_id = #{tenantId} AND request_id = #{requestId} ORDER BY id FOR UPDATE
+  </select>
+</mapper>

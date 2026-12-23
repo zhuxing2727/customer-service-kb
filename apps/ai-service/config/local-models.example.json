@@ -1,0 +1,23 @@
+[
+  {
+    "profileId": "9",
+    "profileRevision": 1,
+    "signature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "EMBEDDING",
+    "model": "synthetic-sha256-v1",
+    "dimension": 3,
+    "maxInputTokens": 32768,
+    "maxOutputTokens": 0,
+    "synthetic": true
+  },
+  {
+    "profileId": "10",
+    "profileRevision": 1,
+    "signature": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "kind": "CHAT",
+    "model": "synthetic-chat-v1",
+    "maxInputTokens": 16384,
+    "maxOutputTokens": 2000,
+    "synthetic": true
+  }
+]

@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kb.example.invalid/schemas/manifest/v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "tenantId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+    },
+    "kbId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+    },
+    "documentId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+    },
+    "versionId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+    },
+    "jobId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "fencingToken": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "manifestId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+    },
+    "sourceSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "parserSignature": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "chunkSignature": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "contentSignature": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "chunkCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000
+    },
+    "chunkFiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "objectKey": {
+            "type": "string",
+            "pattern": "^artifacts/[1-9][0-9]*/[1-9][0-9]*/[1-9][0-9]*/chunks/[A-Za-z0-9._/-]+$",
+            "maxLength": 512
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "chunkCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          }
+        },
+        "required": [
+          "objectKey",
+          "sha256",
+          "chunkCount"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 2000
+    },
+    "normalizedTextSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "processingStats": {
+      "type": "object",
+      "properties": {
+        "sourceBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "normalizedCharacters": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pageCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "sourceBytes",
+        "normalizedCharacters",
+        "pageCount",
+        "warnings"
+      ],
+      "additionalProperties": false
+    },
+    "indexBuilds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "generation": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "indexBuildId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$",
+            "description": "Canonical unsigned BIGINT decimal string; app also checks numeric bound."
+          },
+          "embeddingSignature": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "dimension": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65536
+          }
+        },
+        "required": [
+          "generation",
+          "indexBuildId",
+          "embeddingSignature",
+          "dimension"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 2
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "tenantId",
+    "kbId",
+    "documentId",
+    "versionId",
+    "jobId",
+    "attempt",
+    "fencingToken",
+    "manifestId",
+    "sourceSha256",
+    "parserSignature",
+    "chunkSignature",
+    "contentSignature",
+    "chunkCount",
+    "chunkFiles",
+    "normalizedTextSha256",
+    "createdAt",
+    "processingStats",
+    "indexBuilds"
+  ],
+  "additionalProperties": false,
+  "x-maxChunkCount": 2000,
+  "x-maxChunkUtf8Bytes": 16384
+}

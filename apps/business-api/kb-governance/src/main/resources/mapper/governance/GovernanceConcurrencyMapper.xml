@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.governance.infrastructure.persistence.mapper.GovernanceConcurrencyMapper">
+  <select id="lockEnvironment" resultType="int">
+    SELECT slot_no FROM concurrency_leases WHERE scope_key=#{scopeKey} ORDER BY slot_no FOR UPDATE
+  </select>
+  <select id="activeCount" resultType="int">
+    SELECT COUNT(*) FROM concurrency_leases WHERE scope_key=#{scopeKey} AND expires_at &gt; #{now}
+  </select>
+  <select id="activeScopedCount" resultType="int">
+    SELECT COUNT(*) FROM concurrency_leases WHERE scope_key=#{scopeKey} AND expires_at &gt; #{now}
+  </select>
+  <delete id="deleteScopedExpired">
+    DELETE FROM concurrency_leases WHERE scope_key=#{scopeKey} AND slot_no=#{slotNo} AND expires_at &lt;= #{now}
+  </delete>
+  <delete id="deleteExpired">
+    DELETE FROM concurrency_leases WHERE scope_key=#{scopeKey} AND slot_no=#{slotNo} AND expires_at &lt;= #{now}
+  </delete>
+  <insert id="insertSlot">
+    INSERT IGNORE INTO concurrency_leases (id,turn_id,job_id,scope_key,slot_no,
+      owner_instance,lease_token,expires_at,heartbeat_at)
+    VALUES (#{e.id},#{e.turnId},#{e.jobId},#{e.scopeKey},#{e.slotNo},
+      #{e.ownerInstance},#{e.leaseToken},#{e.expiresAt},#{e.heartbeatAt})
+  </insert>
+  <select id="slots" resultType="com.zhuxing.cskb.governance.infrastructure.persistence.entity.ConcurrencyLeaseEntity">
+    SELECT * FROM concurrency_leases WHERE lease_token=#{token} ORDER BY scope_key,slot_no
+      <if test="lock">FOR UPDATE</if>
+  </select>
+  <update id="renew">
+    UPDATE concurrency_leases SET heartbeat_at=#{now},expires_at=#{expiry},
+      row_version=row_version+1,updated_at=UTC_TIMESTAMP(3)
+    WHERE lease_token=#{token} AND expires_at &gt; #{now}
+  </update>
+  <delete id="release">
+    DELETE FROM concurrency_leases WHERE lease_token=#{token}
+  </delete>
+</mapper>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.governance.infrastructure.persistence.mapper.GovernanceQuotaMapper">
+  <select id="lockCurrent" resultType="com.zhuxing.cskb.governance.infrastructure.persistence.entity.QuotaPolicyEntity">
+    SELECT * FROM quota_policies WHERE scope_type=#{scopeType} AND scope_id=#{scopeId}
+      AND period_start &lt;= #{now} AND period_end &gt; #{now}
+    ORDER BY period_start,id LIMIT 2 FOR UPDATE
+  </select>
+  <select id="find" resultType="com.zhuxing.cskb.governance.infrastructure.persistence.entity.QuotaPolicyEntity">
+    SELECT * FROM quota_policies WHERE id=#{id} <if test="lock">FOR UPDATE</if>
+  </select>
+  <select id="list" resultType="com.zhuxing.cskb.governance.infrastructure.persistence.entity.QuotaPolicyEntity">
+    SELECT * FROM quota_policies WHERE period_start &gt;= #{from} AND period_start &lt; #{to}
+    ORDER BY period_start DESC,scope_type,id LIMIT 101
+  </select>
+  <update id="reserve">
+    UPDATE quota_policies SET reserved_tokens=reserved_tokens+#{tokens},
+      reserved_cost=reserved_cost+#{cost},reserved_requests=reserved_requests+1,
+      row_version=row_version+1,updated_at=UTC_TIMESTAMP(3)
+    WHERE id=#{id} AND enabled=1 AND token_limit &gt;= spent_tokens+reserved_tokens+#{tokens}
+      AND cost_limit &gt;= spent_cost+reserved_cost+#{cost}
+      AND request_limit &gt;= spent_requests+reserved_requests+1
+  </update>
+  <update id="release">
+    UPDATE quota_policies SET reserved_tokens=reserved_tokens-#{tokens},
+      reserved_cost=reserved_cost-#{cost},reserved_requests=reserved_requests-1,
+      row_version=row_version+1,updated_at=UTC_TIMESTAMP(3)
+    WHERE id=#{id} AND reserved_tokens &gt;= #{tokens} AND reserved_cost &gt;= #{cost}
+      AND reserved_requests &gt;= 1
+  </update>
+  <update id="settle">
+    UPDATE quota_policies SET reserved_tokens=reserved_tokens-#{reservedTokens},
+      reserved_cost=reserved_cost-#{reservedCost},reserved_requests=reserved_requests-1,
+      spent_tokens=spent_tokens+#{tokens},spent_cost=spent_cost+#{cost},spent_requests=spent_requests+1,
+      row_version=row_version+1,updated_at=UTC_TIMESTAMP(3)
+    WHERE id=#{id} AND reserved_tokens &gt;= #{reservedTokens}
+      AND reserved_cost &gt;= #{reservedCost} AND reserved_requests &gt;= 1
+      AND token_limit &gt;= spent_tokens+reserved_tokens-#{reservedTokens}+#{tokens}
+      AND cost_limit &gt;= spent_cost+reserved_cost-#{reservedCost}+#{cost}
+      AND request_limit &gt;= spent_requests+reserved_requests
+  </update>
+  <update id="updateLimits">
+    UPDATE quota_policies SET request_limit=#{requests},token_limit=#{tokens},cost_limit=#{cost},
+      concurrency_limit=#{concurrency},row_version=row_version+1,updated_at=UTC_TIMESTAMP(3)
+    WHERE id=#{id} AND row_version=#{version} AND #{concurrency} &gt; 0
+      AND #{requests} &gt;= spent_requests+reserved_requests
+      AND #{tokens} &gt;= spent_tokens+reserved_tokens AND #{cost} &gt;= spent_cost+reserved_cost
+  </update>
+</mapper>

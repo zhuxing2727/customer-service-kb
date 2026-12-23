@@ -1,0 +1,39 @@
+{
+  "text": "# 退款政策\n\nX100在7天内可退款，但不包括损坏商品。",
+  "blocks": [
+    {
+      "text": "# 退款政策",
+      "blockType": "HEADING",
+      "headingPath": [
+        "退款政策"
+      ],
+      "page": null,
+      "sourceLocation": {
+        "lineStart": 1,
+        "lineEnd": 1
+      },
+      "sourceQuality": "NORMAL",
+      "charStart": 0,
+      "charEnd": 6
+    },
+    {
+      "text": "X100在7天内可退款，但不包括损坏商品。",
+      "blockType": "PARAGRAPH",
+      "headingPath": [
+        "退款政策"
+      ],
+      "page": null,
+      "sourceLocation": {
+        "lineStart": 3,
+        "lineEnd": 3
+      },
+      "sourceQuality": "NORMAL",
+      "charStart": 8,
+      "charEnd": 29
+    }
+  ],
+  "sourceSha256": "26eef843c516f281ba1e0b0594e0d63bf1a4c730ddfab33cbd230c96bb4bda79",
+  "sourceBytes": 69,
+  "pageCount": null,
+  "warnings": []
+}

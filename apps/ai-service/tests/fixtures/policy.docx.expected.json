@@ -1,0 +1,69 @@
+{
+  "text": "退款政策\n\nX100在7天内可退款，但不包括损坏商品。\n\n型号 | 期限\n\n型号 | 期限\nX100 | 7天",
+  "blocks": [
+    {
+      "text": "退款政策",
+      "blockType": "HEADING",
+      "headingPath": [
+        "退款政策"
+      ],
+      "page": null,
+      "sourceLocation": {
+        "paragraph": 1
+      },
+      "sourceQuality": "NORMAL",
+      "charStart": 0,
+      "charEnd": 4
+    },
+    {
+      "text": "X100在7天内可退款，但不包括损坏商品。",
+      "blockType": "PARAGRAPH",
+      "headingPath": [
+        "退款政策"
+      ],
+      "page": null,
+      "sourceLocation": {
+        "paragraph": 2
+      },
+      "sourceQuality": "NORMAL",
+      "charStart": 6,
+      "charEnd": 27
+    },
+    {
+      "text": "型号 | 期限",
+      "blockType": "TABLE",
+      "headingPath": [
+        "退款政策"
+      ],
+      "page": null,
+      "sourceLocation": {
+        "tableRowStart": 0,
+        "tableRowEnd": 0,
+        "degraded": false
+      },
+      "sourceQuality": "NORMAL",
+      "charStart": 29,
+      "charEnd": 36
+    },
+    {
+      "text": "型号 | 期限\nX100 | 7天",
+      "blockType": "TABLE",
+      "headingPath": [
+        "退款政策"
+      ],
+      "page": null,
+      "sourceLocation": {
+        "tableRowStart": 1,
+        "tableRowEnd": 1,
+        "degraded": false
+      },
+      "sourceQuality": "NORMAL",
+      "charStart": 38,
+      "charEnd": 55
+    }
+  ],
+  "sourceSha256": "84198edbf3cd8b1729874d08009696aa25963e098aa6b5e189f52edb45fc0ffe",
+  "sourceBytes": 596,
+  "pageCount": null,
+  "warnings": []
+}

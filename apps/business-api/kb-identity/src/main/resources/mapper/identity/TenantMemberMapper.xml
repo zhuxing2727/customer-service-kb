@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.identity.infrastructure.persistence.mapper.TenantMemberMapper">
+  <resultMap id="MemberRowMap" type="com.zhuxing.cskb.identity.infrastructure.persistence.mapper.TenantMemberMapper$MemberRow">
+    <constructor>
+      <arg column="member_id" javaType="java.lang.String" />
+      <arg column="user_id" javaType="java.lang.String" />
+      <arg column="login_name_normalized" javaType="java.lang.String" />
+      <arg column="display_name" javaType="java.lang.String" />
+      <arg column="member_status" javaType="java.lang.String" />
+      <arg column="row_version" javaType="_long" />
+      <arg column="created_at" javaType="java.time.Instant" />
+    </constructor>
+  </resultMap>
+
+  <resultMap id="TenantRowMap" type="com.zhuxing.cskb.identity.infrastructure.persistence.mapper.TenantMemberMapper$TenantRow">
+    <constructor>
+      <arg column="id" javaType="java.lang.String" />
+      <arg column="name" javaType="java.lang.String" />
+      <arg column="status" javaType="java.lang.String" />
+      <arg column="timezone" javaType="java.lang.String" />
+      <arg column="retention_policy_json" javaType="java.lang.String" />
+    </constructor>
+  </resultMap>
+
+  <resultMap id="OwnTenantRowMap" type="com.zhuxing.cskb.identity.infrastructure.persistence.mapper.TenantMemberMapper$OwnTenantRow">
+    <constructor>
+      <arg column="tenant_id" javaType="java.lang.String" />
+      <arg column="name" javaType="java.lang.String" />
+      <arg column="member_id" javaType="java.lang.String" />
+    </constructor>
+  </resultMap>
+
+  <resultMap id="RoleRowMap" type="com.zhuxing.cskb.identity.infrastructure.persistence.mapper.TenantMemberMapper$RoleRow">
+    <constructor>
+      <arg column="id" javaType="java.lang.String" />
+      <arg column="code" javaType="java.lang.String" />
+      <arg column="name" javaType="java.lang.String" />
+    </constructor>
+  </resultMap>
+
+  <resultMap id="CursorRowMap" type="com.zhuxing.cskb.identity.infrastructure.persistence.mapper.TenantMemberMapper$CursorRow">
+    <constructor>
+      <arg column="id" javaType="java.lang.String" />
+      <arg column="created_at" javaType="java.time.Instant" />
+    </constructor>
+  </resultMap>
+
+  <resultMap id="InvitationRowMap" type="com.zhuxing.cskb.identity.infrastructure.persistence.mapper.TenantMemberMapper$InvitationRow">
+    <constructor>
+      <arg column="tenant_id" javaType="java.lang.String" />
+      <arg column="member_id" javaType="java.lang.String" />
+      <arg column="user_id" javaType="java.lang.String" />
+      <arg column="invite_expires_at" javaType="java.time.Instant" />
+    </constructor>
+  </resultMap>
+
+  <sql id="MemberColumns">
+    m.id AS member_id, m.user_id, u.login_name_normalized, u.display_name,
+    m.status AS member_status, m.row_version, m.created_at
+  </sql>
+  <sql id="MemberFilter">
+    m.tenant_id = #{tenantId}
+    AND (#{status} IS NULL OR m.status = #{status})
+    AND (#{keyword} IS NULL OR LOCATE(#{normalizedKeyword}, u.login_name_normalized) > 0
+      OR LOCATE(#{keyword}, u.display_name) > 0)
+  </sql>
+  <sql id="RoleSet">
+    <foreach collection="roleIds" item="role" open="(" separator="," close=")">#{role}</foreach>
+  </sql>
+  <select id="findMembership" resultType="string">
+    SELECT m.id FROM tenant_members m JOIN tenants t ON t.id = m.tenant_id
+    WHERE m.user_id = #{userId} AND m.tenant_id = #{tenantId}
+      AND m.status = 'ACTIVE' AND t.status = 'ACTIVE'
+  </select>
+  <select id="permissions" resultType="string">
+    SELECT DISTINCT p.code FROM member_roles mr
+    JOIN roles r ON r.tenant_id = mr.tenant_id AND r.id = mr.role_id AND r.status = 'ACTIVE'
+    JOIN role_permissions rp ON rp.tenant_id = r.tenant_id AND rp.role_id = r.id
+    JOIN permissions p ON p.id = rp.permission_id
+    WHERE mr.tenant_id = #{tenantId} AND mr.member_id = #{memberId}
+    ORDER BY p.code LIMIT 100
+  </select>
+  <select id="findOwnTenants" resultMap="OwnTenantRowMap">
+    SELECT t.id AS tenant_id, t.name, m.id AS member_id
+    FROM tenant_members m JOIN tenants t ON t.id = m.tenant_id
+    WHERE m.user_id = #{userId} AND m.status = 'ACTIVE' AND t.status = 'ACTIVE'
+    ORDER BY t.id LIMIT 100
+  </select>
+  <select id="currentTenant" resultMap="TenantRowMap">
+    SELECT t.id, t.name, t.status, t.timezone, t.retention_policy_json
+    FROM tenants t JOIN tenant_members m ON m.tenant_id = t.id
+    WHERE t.id = #{tenantId} AND m.id = #{memberId}
+      AND m.status = 'ACTIVE' AND t.status = 'ACTIVE'
+  </select>
+  <select id="findMemberListUpperBound" resultMap="CursorRowMap">
+    SELECT m.id, m.created_at FROM tenant_members m JOIN users u ON u.id = m.user_id
+    WHERE <include refid="MemberFilter" />
+    ORDER BY m.created_at DESC, m.id DESC LIMIT 1
+  </select>
+  <select id="listMemberRows" resultMap="MemberRowMap">
+    SELECT <include refid="MemberColumns" /> FROM tenant_members m JOIN users u ON u.id = m.user_id
+    WHERE <include refid="MemberFilter" />
+    <if test="afterCreatedAt != null">
+      AND (m.created_at &lt; #{afterCreatedAt} OR (m.created_at = #{afterCreatedAt} AND m.id &lt; #{afterId}))
+    </if>
+      AND (m.created_at &lt; #{upperCreatedAt} OR (m.created_at = #{upperCreatedAt} AND m.id &lt;= #{upperId}))
+    ORDER BY m.created_at DESC, m.id DESC LIMIT #{limit}
+  </select>
+  <select id="findMember" resultMap="MemberRowMap">
+    SELECT <include refid="MemberColumns" /> FROM tenant_members m JOIN users u ON u.id = m.user_id
+    WHERE m.tenant_id = #{tenantId} AND m.id = #{memberId}
+    <if test="lock">FOR UPDATE</if>
+  </select>
+  <select id="findMemberForUser" resultMap="MemberRowMap">
+    SELECT <include refid="MemberColumns" /> FROM tenant_members m JOIN users u ON u.id = m.user_id
+    WHERE m.tenant_id = #{tenantId} AND m.user_id = #{userId} FOR UPDATE
+  </select>
+  <select id="roleIds" resultType="string">
+    SELECT role_id FROM member_roles WHERE tenant_id = #{tenantId} AND member_id = #{memberId} ORDER BY role_id
+  </select>
+  <select id="roles" resultMap="RoleRowMap">
+    SELECT id, code, name FROM roles WHERE tenant_id = #{tenantId} AND is_builtin = TRUE AND status = 'ACTIVE' ORDER BY code
+  </select>
+  <select id="rolePermissions" resultType="string">
+    SELECT p.code FROM role_permissions rp JOIN permissions p ON p.id = rp.permission_id
+    WHERE rp.tenant_id = #{tenantId} AND rp.role_id = #{roleId} ORDER BY p.code
+  </select>
+  <select id="lockActiveTenant" resultType="int">
+    SELECT 1 FROM tenants WHERE id = #{tenantId} AND status = 'ACTIVE' FOR UPDATE
+  </select>
+  <select id="isManager" resultType="int">
+    SELECT 1 FROM tenant_members m
+    JOIN member_roles mr ON mr.tenant_id = m.tenant_id AND mr.member_id = m.id
+    JOIN roles r ON r.tenant_id = mr.tenant_id AND r.id = mr.role_id AND r.status = 'ACTIVE'
+    JOIN role_permissions rp ON rp.tenant_id = r.tenant_id AND rp.role_id = r.id
+    JOIN permissions p ON p.id = rp.permission_id
+    WHERE m.tenant_id = #{tenantId} AND m.id = #{memberId} AND m.status = 'ACTIVE'
+      AND p.code = 'member:manage' LIMIT 1
+  </select>
+  <select id="isAdmin" resultType="int">
+    SELECT 1 FROM member_roles mr JOIN roles r ON r.tenant_id = mr.tenant_id AND r.id = mr.role_id
+    WHERE mr.tenant_id = #{tenantId} AND mr.member_id = #{memberId}
+      AND r.code = 'TENANT_ADMIN' AND r.status = 'ACTIVE' LIMIT 1
+  </select>
+  <select id="countActiveAdmins" resultType="int">
+    SELECT COUNT(DISTINCT m.id) FROM tenant_members m
+    JOIN member_roles mr ON mr.tenant_id = m.tenant_id AND mr.member_id = m.id
+    JOIN roles r ON r.tenant_id = mr.tenant_id AND r.id = mr.role_id
+    WHERE m.tenant_id = #{tenantId} AND m.status = 'ACTIVE' AND r.status = 'ACTIVE' AND r.code = 'TENANT_ADMIN'
+  </select>
+  <select id="countActiveRoles" resultType="int">
+    SELECT COUNT(*) FROM roles WHERE tenant_id = #{tenantId} AND status = 'ACTIVE' AND id IN <include refid="RoleSet" />
+  </select>
+  <select id="countAdminRoles" resultType="int">
+    SELECT COUNT(*) FROM roles WHERE tenant_id = #{tenantId} AND status = 'ACTIVE' AND code = 'TENANT_ADMIN' AND id IN <include refid="RoleSet" />
+  </select>
+  <insert id="insertInvitation">
+    INSERT INTO tenant_members (id, user_id, status, invite_expires_at, invite_token_hash)
+    VALUES (#{id}, #{userId}, 'INVITED', DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 72 HOUR), #{tokenHash})
+  </insert>
+  <update id="renewInvitation">
+    UPDATE tenant_members SET status = 'INVITED', invite_expires_at = DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 72 HOUR),
+      invite_token_hash = #{tokenHash}, updated_at = UTC_TIMESTAMP(3), row_version = row_version + 1
+    WHERE tenant_id = #{tenantId} AND id = #{memberId}
+  </update>
+  <delete id="deleteRoles">
+    DELETE FROM member_roles WHERE tenant_id = #{tenantId} AND member_id = #{memberId}
+  </delete>
+  <insert id="insertRole">
+    INSERT INTO member_roles (id, member_id, role_id) VALUES (#{id}, #{memberId}, #{roleId})
+  </insert>
+  <update id="disableMember">
+    UPDATE tenant_members SET status = 'DISABLED', disabled_at = UTC_TIMESTAMP(3), updated_at = UTC_TIMESTAMP(3), row_version = row_version + 1
+    WHERE tenant_id = #{tenantId} AND id = #{memberId} AND row_version = #{version}
+  </update>
+  <update id="incrementMemberVersion">
+    UPDATE tenant_members SET updated_at = UTC_TIMESTAMP(3), row_version = row_version + 1
+    WHERE tenant_id = #{tenantId} AND id = #{memberId} AND row_version = #{version}
+  </update>
+  <update id="incrementTenantEpoch">
+    UPDATE tenants SET authz_epoch = authz_epoch + 1, row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE id = #{tenantId}
+  </update>
+  <!-- Pre-tenant bootstrap: this fixed digest-only lookup returns identifiers, never account credentials. -->
+  <select id="findInvitationByTokenHash" resultMap="InvitationRowMap">
+    SELECT tenant_id, id AS member_id, user_id, invite_expires_at FROM tenant_members
+    WHERE invite_token_hash = #{tokenHash} AND status = 'INVITED'
+  </select>
+  <select id="lockInvitation" resultMap="InvitationRowMap">
+    SELECT tenant_id, id AS member_id, user_id, invite_expires_at FROM tenant_members
+    WHERE tenant_id = #{tenantId} AND invite_token_hash = #{tokenHash} AND status = 'INVITED' FOR UPDATE
+  </select>
+  <update id="activateInvitation">
+    UPDATE tenant_members SET status = 'ACTIVE', joined_at = UTC_TIMESTAMP(3), invite_expires_at = NULL,
+      invite_token_hash = NULL, row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND id = #{memberId} AND status = 'INVITED'
+  </update>
+</mapper>

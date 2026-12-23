@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.IndexBuildMapper">
+  <resultMap id="entity" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.entity.IndexBuildEntity">
+    <id property="id" column="id" />
+    <result property="tenantId" column="tenant_id" />
+    <result property="manifestId" column="manifest_id" />
+    <result property="jobId" column="job_id" />
+    <result property="generation" column="generation" />
+    <result property="attempt" column="attempt" />
+    <result property="fencingToken" column="fencing_token" />
+    <result property="embeddingSignature" column="embedding_signature" />
+    <result property="dimension" column="dimension" />
+    <result property="physicalIndexRef" column="physical_index_ref" />
+    <result property="status" column="status" />
+    <result property="activeSlot" column="active_slot" />
+    <result property="expectedChunks" column="expected_chunks" />
+    <result property="indexedChunks" column="indexed_chunks" />
+    <result property="checksum" column="checksum" />
+  </resultMap>
+  <select id="find" resultMap="entity">SELECT * FROM index_builds WHERE tenant_id = #{tenantId} AND id = #{buildId}</select>
+  <select id="lock" resultMap="entity">SELECT * FROM index_builds WHERE tenant_id = #{tenantId} AND id = #{buildId} FOR UPDATE</select>
+  <insert id="insertBuild">
+    INSERT INTO index_builds (id, manifest_id, job_id, generation, attempt, fencing_token, embedding_signature,
+      dimension, physical_index_ref, status, active_slot, expected_chunks, indexed_chunks, checksum, validated_at)
+    VALUES (#{entity.id}, #{entity.manifestId}, #{entity.jobId}, #{entity.generation}, #{entity.attempt},
+      #{entity.fencingToken}, #{entity.embeddingSignature}, #{entity.dimension}, #{entity.physicalIndexRef},
+      'READY', NULL, #{entity.expectedChunks}, #{entity.indexedChunks}, #{entity.checksum}, UTC_TIMESTAMP(3))
+  </insert>
+  <update id="retireActive">
+    UPDATE index_builds SET status = 'RETIRED', active_slot = NULL, retire_after = DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 7 DAY),
+      row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND manifest_id = #{manifestId} AND generation = #{generation}
+      AND status = 'ACTIVE' AND id &lt;> #{exceptBuildId}
+  </update>
+  <update id="retireManifestActive">
+    UPDATE index_builds SET status = 'RETIRED', active_slot = NULL, retire_after = DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 7 DAY),
+      row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND manifest_id = #{manifestId} AND status = 'ACTIVE'
+  </update>
+  <update id="activate">
+    UPDATE index_builds SET status = 'ACTIVE', active_slot = 1, row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3)
+    WHERE tenant_id = #{tenantId} AND id = #{buildId} AND status = 'READY' AND expected_chunks = indexed_chunks
+      AND checksum IS NOT NULL
+  </update>
+  <select id="active" resultType="int">
+    SELECT COUNT(*) FROM index_builds WHERE tenant_id = #{tenantId} AND manifest_id = #{manifestId}
+      AND generation = #{generation} AND status = 'ACTIVE' AND active_slot = 1
+      AND expected_chunks = indexed_chunks AND checksum IS NOT NULL
+  </select>
+  <select id="missingGeneration" resultType="int">
+    SELECT COUNT(*) FROM documents d
+    JOIN knowledge_bases kb ON kb.tenant_id = d.tenant_id AND kb.id = d.kb_id AND kb.status = 'ACTIVE'
+    LEFT JOIN document_versions v ON v.tenant_id = d.tenant_id AND v.document_id = d.id AND v.id = d.published_version_id
+    LEFT JOIN document_manifests m ON m.tenant_id = v.tenant_id AND m.version_id = v.id AND m.id = v.active_manifest_id
+    WHERE d.tenant_id = #{tenantId} AND d.state = 'ACTIVE' AND d.published_version_id IS NOT NULL
+      AND (m.id IS NULL OR m.status &lt;> 'ACTIVE' OR m.imported_chunk_count &lt;> m.chunk_count
+        OR NOT EXISTS (SELECT 1 FROM index_builds b WHERE b.tenant_id = d.tenant_id AND b.manifest_id = m.id
+          AND b.generation = #{generation} AND b.status = 'ACTIVE' AND b.active_slot = 1
+          AND b.expected_chunks = m.chunk_count AND b.indexed_chunks = m.chunk_count AND b.checksum IS NOT NULL))
+  </select>
+  <resultMap id="evidence" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.entity.DocumentChunkEntity">
+    <result property="id" column="id" />
+    <result property="tenantId" column="tenant_id" />
+    <result property="kbId" column="kb_id" />
+    <result property="documentId" column="document_id" />
+    <result property="versionId" column="version_id" />
+    <result property="manifestId" column="manifest_id" />
+    <result property="chunkOrdinal" column="chunk_ordinal" />
+    <result property="content" column="content" />
+    <result property="contentSha256" column="content_sha256" />
+    <result property="tokenCount" column="token_count" />
+    <result property="charStart" column="char_start" />
+    <result property="charEnd" column="char_end" />
+    <result property="pageStart" column="page_start" />
+    <result property="pageEnd" column="page_end" />
+    <result property="headingPath" column="heading_path" />
+    <result property="blockType" column="block_type" />
+    <result property="anchorJson" column="anchor_json" />
+    <result property="sourceQuality" column="source_quality" />
+    <result property="createdAt" column="created_at" />
+    <result property="documentTitle" column="document_title" />
+    <result property="indexBuildId" column="index_build_id" />
+  </resultMap>
+  <!-- Search supplies candidates; the current primary-database publication authorizes them. -->
+  <sql id="authoritativeCandidatePredicate">
+    AND d.kb_id = c.kb_id AND d.state = 'ACTIVE'
+    AND d.published_version_id = v.id
+    AND v.processing_status NOT IN ('DELETING','DELETED')
+    AND v.active_manifest_id = m.id
+    AND m.status = 'ACTIVE' AND m.chunk_count > 0
+    AND m.imported_chunk_count = m.chunk_count
+    AND b.generation = #{generation} AND b.status = 'ACTIVE' AND b.active_slot = 1
+    AND b.expected_chunks = m.chunk_count AND b.indexed_chunks = m.chunk_count
+    AND b.checksum IS NOT NULL
+  </sql>
+  <select id="historicalCandidates" resultMap="evidence">
+    SELECT c.*, d.title AS document_title, b.id AS index_build_id
+    FROM document_chunks c
+    JOIN documents d ON d.tenant_id = c.tenant_id AND d.id = c.document_id AND d.kb_id = c.kb_id
+    JOIN document_versions v ON v.tenant_id = c.tenant_id AND v.id = c.version_id AND v.document_id = d.id
+    JOIN document_manifests m ON m.tenant_id = c.tenant_id AND m.id = c.manifest_id AND m.version_id = v.id
+    JOIN index_builds b ON b.tenant_id = c.tenant_id AND b.manifest_id = m.id
+    JOIN knowledge_bases kb ON kb.tenant_id = c.tenant_id AND kb.id = c.kb_id
+    JOIN kb_members km ON km.tenant_id = c.tenant_id AND km.kb_id = c.kb_id AND km.member_id = #{memberId}
+    JOIN tenant_members tm ON tm.tenant_id = km.tenant_id AND tm.id = km.member_id
+    WHERE c.tenant_id = #{tenantId} AND tm.status = 'ACTIVE' AND kb.status = 'ACTIVE'
+      AND d.state IN ('ACTIVE','ARCHIVED') AND v.processing_status NOT IN ('DELETING','DELETED')
+      AND m.status IN ('ACTIVE','RETIRED') AND m.chunk_count = m.imported_chunk_count AND m.chunk_count > 0
+      AND b.status IN ('ACTIVE','RETIRED') AND b.expected_chunks = m.chunk_count AND b.indexed_chunks = m.chunk_count
+      AND b.checksum IS NOT NULL AND ((b.status = 'ACTIVE' AND b.active_slot = 1) OR (b.status = 'RETIRED' AND b.active_slot IS NULL))
+      AND (
+      <foreach collection="candidates" item="s" separator=" OR ">
+        (c.kb_id = #{s.kbId} AND c.document_id = #{s.documentId} AND c.version_id = #{s.versionId}
+          AND c.manifest_id = #{s.manifestId} AND b.id = #{s.indexBuildId} AND c.id = #{s.chunkId})
+      </foreach>
+      )
+  </select>
+  <select id="authoritativeCandidates" resultMap="evidence">
+    SELECT c.*, d.title AS document_title, b.id AS index_build_id
+    FROM document_chunks c
+    JOIN documents d ON d.tenant_id = c.tenant_id AND d.id = c.document_id
+    JOIN document_versions v ON v.tenant_id = c.tenant_id AND v.id = c.version_id AND v.document_id = d.id
+    JOIN document_manifests m ON m.tenant_id = c.tenant_id AND m.id = c.manifest_id AND m.version_id = v.id
+    JOIN index_builds b ON b.tenant_id = c.tenant_id AND b.manifest_id = m.id
+    JOIN knowledge_bases kb ON kb.tenant_id = c.tenant_id AND kb.id = c.kb_id
+    JOIN kb_members km ON km.tenant_id = c.tenant_id AND km.kb_id = c.kb_id AND km.member_id = #{memberId}
+    JOIN tenant_members tm ON tm.tenant_id = km.tenant_id AND tm.id = km.member_id
+    JOIN tenants t ON t.id = c.tenant_id
+    JOIN model_profiles mp ON mp.tenant_id = t.id AND mp.id = t.active_embedding_profile_id
+    WHERE c.tenant_id = #{tenantId} AND t.status = 'ACTIVE' AND t.retrieval_generation = #{generation}
+      AND tm.status = 'ACTIVE' AND kb.status = 'ACTIVE'
+      AND mp.model_type = 'EMBEDDING' AND mp.status = 'ACTIVE'
+      AND b.embedding_signature = mp.config_signature AND b.dimension = mp.embedding_dimension
+      AND (
+      <foreach collection="candidates" item="s" separator=" OR ">
+        (c.kb_id = #{s.kbId} AND c.document_id = #{s.documentId} AND c.version_id = #{s.versionId}
+          AND c.manifest_id = #{s.manifestId} AND b.id = #{s.indexBuildId} AND c.id = #{s.chunkId})
+      </foreach>
+      )
+      <include refid="authoritativeCandidatePredicate" />
+  </select>
+</mapper>

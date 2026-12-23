@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.knowledge.infrastructure.persistence.mapper.DocumentVersionMapper">
+  <resultMap id="entity" type="com.zhuxing.cskb.knowledge.infrastructure.persistence.entity.DocumentVersionEntity">
+    <id property="id" column="id" />
+    <result property="tenantId" column="tenant_id" />
+    <result property="documentId" column="document_id" />
+    <result property="fileObjectId" column="file_object_id" />
+    <result property="versionNo" column="version_no" />
+    <result property="processingStatus" column="processing_status" />
+    <result property="activeManifestId" column="active_manifest_id" />
+    <result property="currentJobId" column="current_job_id" />
+    <result property="parserProfile" column="parser_profile" />
+    <result property="chunkProfile" column="chunk_profile" />
+    <result property="sourceSha256" column="source_sha256" />
+    <result property="pageCount" column="page_count" />
+    <result property="chunkCount" column="chunk_count" />
+    <result property="failureCode" column="failure_code" />
+    <result property="createdAt" column="created_at" />
+  </resultMap>
+  <select id="find" resultMap="entity">
+    SELECT * FROM document_versions WHERE tenant_id = #{tenantId} AND document_id = #{documentId} AND id = #{versionId}
+      AND processing_status NOT IN ('DELETING','DELETED')
+  </select>
+  <select id="lock" resultMap="entity">
+    SELECT * FROM document_versions WHERE tenant_id = #{tenantId} AND document_id = #{documentId} AND id = #{versionId}
+      AND processing_status NOT IN ('DELETING','DELETED') FOR UPDATE
+  </select>
+  <select id="forFile" resultMap="entity">
+    SELECT v.* FROM document_versions v JOIN documents d ON d.tenant_id = v.tenant_id AND d.id = v.document_id
+    WHERE v.tenant_id = #{tenantId} AND d.kb_id = #{kbId} AND v.file_object_id = #{fileObjectId}
+    ORDER BY v.id LIMIT 1
+  </select>
+  <insert id="insertVersion">
+    INSERT INTO document_versions (id, document_id, file_object_id, version_no, processing_status,
+      parser_profile, chunk_profile, source_sha256, row_version, created_by, updated_by)
+    VALUES (#{entity.id}, #{entity.documentId}, #{entity.fileObjectId}, #{entity.versionNo}, 'STORED',
+      #{entity.parserProfile}, #{entity.chunkProfile}, #{entity.sourceSha256}, 1, #{memberId}, #{memberId})
+  </insert>
+  <update id="attachJob">
+    UPDATE document_versions SET current_job_id = #{jobId}, processing_status = 'QUEUED', row_version = row_version + 1,
+      updated_at = UTC_TIMESTAMP(3), failure_code = NULL, failure_summary = NULL
+    WHERE tenant_id = #{tenantId} AND document_id = #{documentId} AND id = #{versionId}
+      AND processing_status NOT IN ('DELETING','DELETED')
+  </update>
+  <sql id="visibleVersions">
+    tenant_id = #{tenantId} AND document_id = #{documentId} AND processing_status NOT IN ('DELETING','DELETED')
+    <if test="visibleVersionId != null">AND id = #{visibleVersionId}</if>
+  </sql>
+  <select id="upper" resultMap="entity">
+    SELECT * FROM document_versions WHERE <include refid="visibleVersions" /> ORDER BY created_at DESC, id DESC LIMIT 1
+  </select>
+  <select id="list" resultMap="entity">
+    SELECT * FROM document_versions WHERE <include refid="visibleVersions" />
+    <if test="afterCreatedAt != null">
+      AND (created_at &lt; #{afterCreatedAt} OR (created_at = #{afterCreatedAt} AND id &lt; #{afterId}))
+    </if>
+    AND (created_at &lt; #{upperCreatedAt} OR (created_at = #{upperCreatedAt} AND id &lt;= #{upperId}))
+    ORDER BY created_at DESC, id DESC LIMIT #{limit}
+  </select>
+  <update id="activateManifest">
+    UPDATE document_versions SET active_manifest_id = #{manifestId}, processing_status = 'INDEX_READY',
+      chunk_count = #{chunkCount}, page_count = COALESCE(#{pageCount}, page_count),
+      text_char_count = CASE WHEN #{characters} &lt; 0 THEN text_char_count ELSE #{characters} END,
+      failure_code = NULL, failure_summary = NULL, indexed_at = UTC_TIMESTAMP(3), updated_at = UTC_TIMESTAMP(3),
+      row_version = row_version + 1
+    WHERE tenant_id = #{tenantId} AND document_id = #{documentId} AND id = #{versionId}
+      AND processing_status NOT IN ('DELETING','DELETED')
+  </update>
+</mapper>

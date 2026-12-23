@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.ingestion.infrastructure.persistence.mapper.FileUploadMapper">
+  <resultMap id="row" type="com.zhuxing.cskb.ingestion.infrastructure.persistence.entity.FileUploadEntity">
+    <result property="id" column="id" />
+    <result property="createdAt" column="created_at" />
+    <result property="tenantId" column="tenant_id" />
+    <result property="updatedAt" column="updated_at" />
+    <result property="rowVersion" column="row_version" />
+    <result property="createdBy" column="created_by" />
+    <result property="updatedBy" column="updated_by" />
+    <result property="kbId" column="kb_id" />
+    <result property="uploadedBy" column="uploaded_by" />
+    <result property="bucket" column="bucket" />
+    <result property="objectKey" column="object_key" />
+    <result property="objectVersion" column="object_version" />
+    <result property="originalName" column="original_name" />
+    <result property="declaredMime" column="declared_mime" />
+    <result property="detectedMime" column="detected_mime" />
+    <result property="expectedSize" column="expected_size" />
+    <result property="actualSize" column="actual_size" />
+    <result property="sha256" column="sha256" />
+    <result property="status" column="status" />
+    <result property="uploadExpiresAt" column="upload_expires_at" />
+    <result property="deletedAt" column="deleted_at" />
+    <result property="idempotencyKey" column="idempotency_key" />
+  </resultMap>
+  <select id="find" resultMap="row">
+    SELECT * FROM file_objects WHERE tenant_id = #{tenantId} AND id = #{id}
+  </select>
+  <select id="lock" resultMap="row">
+    SELECT * FROM file_objects WHERE tenant_id = #{tenantId} AND id = #{id} FOR UPDATE
+  </select>
+  <insert id="insertRecord">
+    INSERT INTO file_objects (id, row_version, created_by, updated_by, kb_id, uploaded_by, bucket, object_key, object_version, original_name, declared_mime, detected_mime, expected_size, actual_size, sha256, status, upload_expires_at, deleted_at, idempotency_key)
+    VALUES (#{row.id}, #{row.rowVersion}, #{row.createdBy}, #{row.updatedBy}, #{row.kbId}, #{row.uploadedBy}, #{row.bucket}, #{row.objectKey}, #{row.objectVersion}, #{row.originalName}, #{row.declaredMime}, #{row.detectedMime}, #{row.expectedSize}, #{row.actualSize}, #{row.sha256}, #{row.status}, #{row.uploadExpiresAt}, #{row.deletedAt}, #{row.idempotencyKey})
+  </insert>
+  <update id="updateRecord">
+    UPDATE file_objects
+    SET created_by = #{row.createdBy},
+        updated_by = #{row.updatedBy},
+        kb_id = #{row.kbId},
+        uploaded_by = #{row.uploadedBy},
+        bucket = #{row.bucket},
+        object_key = #{row.objectKey},
+        object_version = #{row.objectVersion},
+        original_name = #{row.originalName},
+        declared_mime = #{row.declaredMime},
+        detected_mime = #{row.detectedMime},
+        expected_size = #{row.expectedSize},
+        actual_size = #{row.actualSize},
+        sha256 = #{row.sha256},
+        status = #{row.status},
+        upload_expires_at = #{row.uploadExpiresAt},
+        deleted_at = #{row.deletedAt},
+        idempotency_key = #{row.idempotencyKey},
+        updated_at = UTC_TIMESTAMP(3), row_version = row_version + 1
+    WHERE tenant_id = #{row.tenantId} AND id = #{row.id} AND row_version = #{row.rowVersion}
+  </update>
+  <select id="expired" resultMap="row">
+    SELECT * FROM file_objects WHERE tenant_id = #{tenantId} AND status IN ('PENDING_UPLOAD','DELETING')
+      AND upload_expires_at &lt;= #{before} ORDER BY id LIMIT #{limit} FOR UPDATE SKIP LOCKED
+  </select>
+  <select id="forScope" resultMap="row">
+    SELECT * FROM file_objects WHERE tenant_id = #{tenantId}
+    <choose>
+      <when test="kbId != null">AND kb_id = #{kbId}</when>
+      <when test="fileIds != null and !fileIds.isEmpty()">
+        AND id IN <foreach collection="fileIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+      </when>
+      <otherwise>AND 1 = 0</otherwise>
+    </choose>
+    ORDER BY id FOR UPDATE
+  </select>
+</mapper>

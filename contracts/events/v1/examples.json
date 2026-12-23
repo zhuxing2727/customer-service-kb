@@ -1,0 +1,262 @@
+{
+  "positive": [
+    {
+      "eventId": "11111111-1111-4111-8111-111111111111",
+      "eventType": "document.ingest.v1",
+      "schemaVersion": 1,
+      "occurredAt": "2026-12-04T10:00:00Z",
+      "producer": "worker-fixture",
+      "tenantId": "1",
+      "aggregateId": "9001",
+      "correlationId": "req.synthetic",
+      "causationId": null,
+      "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+      "payload": {
+        "jobId": "9001",
+        "jobType": "INGEST",
+        "documentId": "9002",
+        "versionId": "9003",
+        "kbId": "42",
+        "attempt": 1,
+        "fencingToken": 7,
+        "inputObject": {
+          "objectKey": "quarantine/1/8001/original",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "byteLength": 2048
+        },
+        "parserSignature": "parser-v1",
+        "chunkSignature": "chunk-v1",
+        "targetGenerations": [
+          "gen-v1"
+        ],
+        "indexBuildAllocations": [
+          {
+            "generation": "gen-v1",
+            "indexBuildId": "9301",
+            "embeddingSignature": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "dimension": 1536
+          }
+        ]
+      }
+    },
+    {
+      "eventId": "11111111-1111-4111-8111-111111111111",
+      "eventType": "document.ingest.completed.v1",
+      "schemaVersion": 1,
+      "occurredAt": "2026-12-04T10:00:00Z",
+      "producer": "worker-fixture",
+      "tenantId": "1",
+      "aggregateId": "9001",
+      "correlationId": "req.synthetic",
+      "causationId": null,
+      "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+      "payload": {
+        "jobId": "9001",
+        "jobType": "INGEST",
+        "documentId": "9002",
+        "versionId": "9003",
+        "kbId": "42",
+        "attempt": 1,
+        "fencingToken": 7,
+        "manifestId": "9300",
+        "manifestObject": {
+          "objectKey": "artifacts/1/9003/9300/manifest",
+          "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "byteLength": 8192
+        },
+        "manifestSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "chunkCount": 1,
+        "sourceByteLength": 2048,
+        "readyIndexBuilds": [
+          {
+            "generation": "gen-v1",
+            "indexBuildId": "9301",
+            "embeddingSignature": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "dimension": 1536,
+            "expectedChunks": 1,
+            "indexedChunks": 1,
+            "checksum": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        ],
+        "callIds": [
+          "call.synthetic-0001"
+        ]
+      }
+    },
+    {
+      "eventId": "11111111-1111-4111-8111-111111111111",
+      "eventType": "document.ingest.failed.v1",
+      "schemaVersion": 1,
+      "occurredAt": "2026-12-04T10:00:00Z",
+      "producer": "worker-fixture",
+      "tenantId": "1",
+      "aggregateId": "9001",
+      "correlationId": "req.synthetic",
+      "causationId": null,
+      "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+      "payload": {
+        "jobId": "9001",
+        "jobType": "INGEST",
+        "documentId": "9002",
+        "attempt": 1,
+        "fencingToken": 7,
+        "stage": "PARSING",
+        "errorCode": "DOCUMENT_UNPARSABLE",
+        "retryable": false,
+        "safeSummary": "Synthetic invalid PDF fixture"
+      }
+    },
+    {
+      "eventId": "11111111-1111-4111-8111-111111111111",
+      "eventType": "document.cleanup.v1",
+      "schemaVersion": 1,
+      "occurredAt": "2026-12-04T10:00:00Z",
+      "producer": "worker-fixture",
+      "tenantId": "1",
+      "aggregateId": "9001",
+      "correlationId": "req.synthetic",
+      "causationId": null,
+      "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+      "payload": {
+        "deleteRequestId": "9400",
+        "resourceType": "DOCUMENT",
+        "documentId": "9002",
+        "kbId": "42",
+        "fencingToken": 8,
+        "resourceManifest": "ledger://synthetic/9400",
+        "targetGenerations": [
+          "gen-v1"
+        ]
+      }
+    },
+    {
+      "eventId": "11111111-1111-4111-8111-111111111111",
+      "eventType": "document.cleanup.completed.v1",
+      "schemaVersion": 1,
+      "occurredAt": "2026-12-04T10:00:00Z",
+      "producer": "worker-fixture",
+      "tenantId": "1",
+      "aggregateId": "9001",
+      "correlationId": "req.synthetic",
+      "causationId": null,
+      "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+      "payload": {
+        "deleteRequestId": "9400",
+        "fencingToken": 8,
+        "steps": [
+          {
+            "step": "SEARCH_ALL_BUILDS",
+            "status": "SUCCEEDED",
+            "itemCount": 3,
+            "verifiedAt": "2026-12-04T10:01:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": "11111111-1111-4111-8111-111111111111",
+      "eventType": "document.cleanup.failed.v1",
+      "schemaVersion": 1,
+      "occurredAt": "2026-12-04T10:00:00Z",
+      "producer": "worker-fixture",
+      "tenantId": "1",
+      "aggregateId": "9001",
+      "correlationId": "req.synthetic",
+      "causationId": null,
+      "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+      "payload": {
+        "deleteRequestId": "9400",
+        "fencingToken": 8,
+        "step": "OBJECT_ALL_VERSIONS",
+        "errorCode": "STORAGE_UNAVAILABLE",
+        "retryable": true,
+        "safeSummary": "Synthetic unavailable object-store fixture"
+      }
+    }
+  ],
+  "negative": [
+    {
+      "case": "missing-fencing-token",
+      "event": {
+        "eventId": "11111111-1111-4111-8111-111111111111",
+        "eventType": "document.ingest.v1",
+        "schemaVersion": 1,
+        "occurredAt": "2026-12-04T10:00:00Z",
+        "producer": "worker-fixture",
+        "tenantId": "1",
+        "aggregateId": "9001",
+        "correlationId": "req.synthetic",
+        "causationId": null,
+        "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+        "payload": {
+          "jobId": "9001",
+          "jobType": "INGEST",
+          "documentId": "9002",
+          "versionId": "9003",
+          "kbId": "42",
+          "attempt": 1,
+          "inputObject": {
+            "objectKey": "quarantine/1/8001/original",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "byteLength": 2048
+          },
+          "parserSignature": "parser-v1",
+          "chunkSignature": "chunk-v1",
+          "targetGenerations": [
+            "gen-v1"
+          ],
+          "indexBuildAllocations": [
+            {
+              "generation": "gen-v1",
+              "indexBuildId": "9301",
+              "embeddingSignature": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "dimension": 1536
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "unknown-event-type",
+      "event": {
+        "eventId": "11111111-1111-4111-8111-111111111111",
+        "eventType": "document.ingest.v99",
+        "schemaVersion": 1,
+        "occurredAt": "2026-12-04T10:00:00Z",
+        "producer": "worker-fixture",
+        "tenantId": "1",
+        "aggregateId": "9001",
+        "correlationId": "req.synthetic",
+        "causationId": null,
+        "traceparent": "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01",
+        "payload": {
+          "jobId": "9001",
+          "jobType": "INGEST",
+          "documentId": "9002",
+          "versionId": "9003",
+          "kbId": "42",
+          "attempt": 1,
+          "fencingToken": 7,
+          "inputObject": {
+            "objectKey": "quarantine/1/8001/original",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "byteLength": 2048
+          },
+          "parserSignature": "parser-v1",
+          "chunkSignature": "chunk-v1",
+          "targetGenerations": [
+            "gen-v1"
+          ],
+          "indexBuildAllocations": [
+            {
+              "generation": "gen-v1",
+              "indexBuildId": "9301",
+              "embeddingSignature": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "dimension": 1536
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

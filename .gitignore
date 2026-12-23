@@ -1,0 +1,24 @@
+# Build output
+apps/web/dist/
+apps/web/node_modules/
+apps/business-api/**/target/
+apps/ai-service/.venv/
+apps/ai-service/**/__pycache__/
+.venv/
+.pytest_cache/
+*.pyc
+*.env.local
+infra/compose/.env.local
+
+# Local configuration and editor state
+.env
+.env.*
+!.env.example
+**/.idea/
+**/.vscode/
+*.iml
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+.bootstrap/

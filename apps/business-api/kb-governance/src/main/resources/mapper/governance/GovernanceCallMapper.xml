@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuxing.cskb.governance.infrastructure.persistence.mapper.GovernanceCallMapper">
+  <select id="find" resultType="com.zhuxing.cskb.governance.infrastructure.persistence.entity.ModelCallReservationEntity">
+    SELECT * FROM model_call_reservations WHERE call_id=#{callId} <if test="lock">FOR UPDATE</if>
+  </select>
+  <insert id="insertCall">
+    INSERT INTO model_call_reservations
+      (id,call_id,member_id,turn_id,job_id,model_profile_id,profile_revision,purpose,state,
+       quota_allocations_json,reserved_tokens,reserved_cost,currency,max_output_tokens,
+       reservation_expires_at,price_snapshot_json,request_units)
+    VALUES (#{e.id},#{e.callId},#{e.memberId},#{e.turnId},#{e.jobId},#{e.modelProfileId},
+       #{e.profileRevision},#{e.purpose},#{e.state},#{e.quotaAllocationsJson},#{e.reservedTokens},
+       #{e.reservedCost},#{e.currency},#{e.maxOutputTokens},#{e.reservationExpiresAt},#{e.priceSnapshotJson},#{e.requestUnits})
+  </insert>
+  <update id="dispatch">
+    UPDATE model_call_reservations SET state='IN_FLIGHT',dispatch_started_at=#{now},
+      row_version=row_version+1,updated_at=UTC_TIMESTAMP(3)
+    WHERE id=#{id} AND row_version=#{version} AND state='RESERVED' AND reservation_expires_at &gt; #{now}
+  </update>
+  <update id="unknown">
+    UPDATE model_call_reservations SET state='UNKNOWN',provider_request_id=#{providerId},next_reconcile_at=#{next},
+      row_version=row_version+1,updated_at=UTC_TIMESTAMP(3)
+    WHERE id=#{id} AND row_version=#{version} AND state IN ('IN_FLIGHT','UNKNOWN')
+  </update>
+  <update id="complete">
+    UPDATE model_call_reservations SET state=#{state},usage_hash=#{hash},actual_cost=#{cost},
+      provider_request_id=#{providerId},settled_at=#{now},next_reconcile_at=NULL,
+      row_version=row_version+1,updated_at=UTC_TIMESTAMP(3)
+    WHERE id=#{id} AND row_version=#{version} AND state IN ('IN_FLIGHT','UNKNOWN')
+  </update>
+  <update id="release">
+    UPDATE model_call_reservations SET state='EXPIRED_RELEASED',settled_at=#{now},
+      row_version=row_version+1,updated_at=UTC_TIMESTAMP(3)
+    WHERE id=#{id} AND row_version=#{version} AND state='RESERVED' AND dispatch_started_at IS NULL
+  </update>
+  <update id="flagConflict">
+    UPDATE model_call_reservations SET next_reconcile_at=#{next},quota_allocations_json=#{allocations},row_version=row_version+1,
+      updated_at=UTC_TIMESTAMP(3) WHERE id=#{id} AND state IN ('SETTLED','RECONCILED')
+  </update>
+  <select id="recovery" resultType="string">
+    SELECT call_id FROM model_call_reservations WHERE state IN ('RESERVED','IN_FLIGHT')
+      AND reservation_expires_at &lt;= #{now} ORDER BY reservation_expires_at,id LIMIT #{limit}
+  </select>
+</mapper>
